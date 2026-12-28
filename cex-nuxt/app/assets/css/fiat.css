@@ -1,0 +1,298 @@
+/* ============================================================
+   法币充值 / 提现页（/fiat）
+   作用域全部挂在 .fiat-page / .fiat-modal 下，配色只用 main.css 的 token。
+   弹窗壳子复用全局 .modal-backdrop / .modal-card / .modal-close。
+   ============================================================ */
+
+.fiat-page { padding-top: 44px; padding-bottom: 80px; }
+
+/* ---------- 页头 ---------- */
+.fiat-hero { max-width: 680px; }
+.fiat-kicker {
+  display: inline-block; margin-bottom: 10px;
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.18em; color: var(--accent-2);
+}
+.fiat-hero h1 {
+  font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
+  background: linear-gradient(120deg, #fff 0%, #9fdfe8 60%, var(--accent-2) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.fiat-hero p { margin-top: 10px; color: var(--muted); font-size: 14px; }
+
+/* ---------- 布局 ---------- */
+.fiat-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 20px; margin-top: 26px; align-items: start;
+}
+.fiat-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+.fiat-card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 22px;
+  box-shadow: 0 24px 80px -48px rgba(0, 0, 0, 0.8);
+}
+.fiat-card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap; margin-bottom: 6px;
+}
+.fiat-card-head h2 { font-size: 16px; font-weight: 700; color: var(--text); }
+
+/* ---------- 余额 ---------- */
+.fiat-balance {
+  background:
+    radial-gradient(120% 160% at 0% 0%, rgba(34, 211, 238, 0.09) 0%, transparent 55%),
+    var(--panel);
+  border-color: rgba(34, 211, 238, 0.18);
+}
+.fiat-balance-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 18px; flex-wrap: wrap;
+}
+.fiat-label { font-size: 12px; color: var(--muted); letter-spacing: 0.02em; }
+.fiat-balance-num {
+  display: flex; align-items: baseline; gap: 7px;
+  margin-top: 4px; font-size: 42px; font-weight: 800;
+  letter-spacing: -0.03em; color: var(--text);
+}
+.fiat-balance-num > span { font-size: 22px; font-weight: 600; color: var(--muted); }
+.fiat-balance-sub { margin-top: 4px; font-size: 12.5px; color: var(--muted-2); }
+.fiat-balance-sub b { color: var(--muted); font-weight: 600; }
+.fiat-dot { margin: 0 6px; color: var(--border); }
+.fiat-balance-cta { display: flex; gap: 8px; flex-shrink: 0; }
+
+.fiat-demo-note {
+  display: flex; align-items: flex-start; gap: 8px;
+  margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-soft);
+  font-size: 12px; line-height: 1.6; color: var(--muted-2);
+}
+.fiat-demo-note .dot {
+  width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; flex-shrink: 0;
+  background: var(--accent-2); box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+}
+
+/* ---------- 充值 / 提现切换 ---------- */
+.fiat-tabs { display: inline-flex; gap: 4px; padding: 4px; background: rgba(255, 255, 255, 0.03); border-radius: 12px; }
+.fiat-tabs button {
+  min-width: 108px; padding: 9px 22px; border: 1px solid transparent; border-radius: 9px;
+  background: transparent; color: var(--muted); font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+}
+.fiat-tabs button:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+.fiat-tabs button.on {
+  background: rgba(34, 211, 238, 0.12); border-color: rgba(34, 211, 238, 0.3); color: var(--accent-2);
+}
+
+.fiat-form { margin-top: 18px; }
+.fiat-field { margin-bottom: 18px; }
+.fiat-field-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 8px;
+}
+.fiat-field-head label, .fiat-field-head > span { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.fiat-hint { font-size: 11.5px; color: var(--muted-2); }
+.fiat-hint b { color: var(--muted); font-weight: 600; }
+.fiat-all {
+  margin-left: 8px; padding: 2px 8px; border-radius: 6px;
+  border: 1px solid rgba(34, 211, 238, 0.28); background: rgba(34, 211, 238, 0.08);
+  color: var(--accent-2); font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.fiat-all:hover { background: rgba(34, 211, 238, 0.14); }
+
+.fiat-input {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 15px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+  transition: border-color .15s, background .15s;
+}
+.fiat-input:focus-within { border-color: rgba(34, 211, 238, 0.36); background: rgba(255, 255, 255, 0.045); }
+.fiat-input-cur { font-size: 20px; font-weight: 600; color: var(--muted); }
+.fiat-input input {
+  flex: 1; min-width: 0; border: none; outline: none; background: none;
+  color: var(--text); font-family: var(--mono); font-size: 26px; font-weight: 700;
+}
+.fiat-input input::placeholder { color: var(--muted-2); }
+.fiat-ccy { font-size: 12px; font-weight: 700; color: var(--muted-2); letter-spacing: 0.04em; }
+
+.fiat-quick { display: flex; gap: 7px; margin-top: 9px; flex-wrap: wrap; }
+.fiat-quick button {
+  flex: 1; min-width: 82px; padding: 7px 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: rgba(255, 255, 255, 0.02);
+  color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.fiat-quick button:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); border-color: var(--muted-2); }
+
+/* ---------- 支付方式 ---------- */
+.fiat-methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fiat-method {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+  padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: rgba(255, 255, 255, 0.02);
+  color: var(--muted); text-align: start; cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.fiat-method:hover { background: rgba(255, 255, 255, 0.05); color: var(--text); }
+.fiat-method.on { border-color: rgba(34, 211, 238, 0.45); background: rgba(34, 211, 238, 0.09); color: var(--text); }
+.fiat-method-ic {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 28px; height: 28px; border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06); color: var(--muted);
+  font-size: 12px; font-weight: 800;
+}
+.fiat-method-ic.alipay { background: rgba(74, 168, 255, 0.12); color: #4aa8ff; }
+.fiat-method-ic.wechat { background: rgba(62, 207, 110, 0.12); color: #3ecf6e; }
+.fiat-method-ic.bank { background: rgba(240, 185, 11, 0.12); color: var(--warn); }
+.fiat-method-txt { display: flex; flex-direction: column; min-width: 0; }
+.fiat-method-txt b { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fiat-method-txt small { font-size: 10.5px; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- 提现收款账户 ---------- */
+.fiat-account { display: flex; flex-direction: column; gap: 8px; }
+.fiat-account-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+  transition: border-color .15s;
+}
+.fiat-account-row:focus-within { border-color: rgba(34, 211, 238, 0.32); }
+.fiat-account-row span { flex-shrink: 0; width: 42px; font-size: 12px; color: var(--muted-2); }
+.fiat-account-row input {
+  flex: 1; min-width: 0; border: none; outline: none; background: none;
+  color: var(--text); font-size: 13.5px;
+}
+.fiat-account-row input::placeholder { color: var(--muted-2); }
+
+/* ---------- 汇总 / 提示 / 提交 ---------- */
+.fiat-summary {
+  display: flex; flex-direction: column; gap: 7px;
+  margin: 4px 0 14px; padding: 13px 15px;
+  background: rgba(34, 211, 238, 0.03); border: 1px solid rgba(34, 211, 238, 0.12); border-radius: 12px;
+}
+.fiat-summary > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 12.5px; }
+.fiat-summary span { color: var(--muted); }
+.fiat-summary b { color: var(--text); font-size: 13px; font-weight: 700; }
+
+.fiat-note { min-height: 18px; margin-bottom: 12px; font-size: 12px; line-height: 1.5; color: var(--muted-2); }
+.fiat-note.err { color: var(--down); }
+
+.fiat-submit { padding: 12px 20px; font-size: 14.5px; }
+.fiat-submit:disabled { opacity: .55; cursor: not-allowed; }
+
+/* ---------- 记录 ---------- */
+.fiat-record-filter { display: inline-flex; gap: 4px; padding: 3px; background: rgba(255, 255, 255, 0.03); border-radius: 9px; }
+.fiat-record-filter button {
+  padding: 4px 11px; border: none; border-radius: 7px; background: transparent;
+  color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.fiat-record-filter button:hover { color: var(--text); }
+.fiat-record-filter button.on { background: var(--accent); color: #e8f4f0; }
+
+.fiat-record-list { display: flex; flex-direction: column; }
+.fiat-record-list li {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 2px; border-top: 1px solid var(--border-soft);
+}
+.fiat-record-list li:first-child { border-top: none; }
+.fiat-record-ic {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 34px; height: 34px; border-radius: 50%;
+  font-size: 15px; font-weight: 800;
+}
+.fiat-record-ic.deposit {
+  background: rgba(22, 199, 132, 0.12); border: 1px solid rgba(22, 199, 132, 0.25); color: var(--up);
+}
+.fiat-record-ic.withdraw {
+  background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.24); color: var(--accent-2);
+}
+.fiat-record-main { flex: 1; min-width: 0; }
+.fiat-record-main b { display: block; font-size: 13.5px; font-weight: 700; color: var(--text); }
+.fiat-record-main b small { font-size: 11px; font-weight: 500; color: var(--muted-2); }
+.fiat-record-main > small {
+  display: block; margin-top: 2px; font-size: 10.5px; color: var(--muted-2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fiat-record-side { flex-shrink: 0; text-align: end; }
+.fiat-record-side b { display: block; font-size: 13.5px; font-weight: 700; }
+.fiat-record-side small { display: block; margin-top: 2px; font-size: 10.5px; color: var(--muted-2); }
+
+.fiat-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  min-height: 180px; padding: 28px 16px; text-align: center;
+}
+.fiat-state p { font-size: 12.5px; color: var(--muted); }
+.fiat-empty-ic {
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid var(--border); background: rgba(255, 255, 255, 0.02);
+  color: var(--muted-2); font-size: 18px; font-weight: 700;
+}
+
+/* ---------- 说明 ---------- */
+.fiat-help h2 { font-size: 16px; font-weight: 700; color: var(--text); }
+.fiat-help ul { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+.fiat-help li {
+  position: relative; padding-left: 14px;
+  font-size: 12px; line-height: 1.7; color: var(--muted-2);
+}
+.fiat-help li::before {
+  content: ""; position: absolute; left: 0; top: 9px;
+  width: 4px; height: 4px; border-radius: 50%; background: var(--border);
+}
+
+/* ============================================================
+   提交结果弹窗
+   ============================================================ */
+.fiat-modal {
+  max-width: 400px; padding: 28px 26px 22px; text-align: center;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.9);
+}
+.fiat-success-ic {
+  display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto 12px;
+  border-radius: 50%; font-size: 22px; font-weight: 800;
+}
+.fiat-success-ic.deposit {
+  background: rgba(22, 199, 132, 0.12); border: 1px solid rgba(22, 199, 132, 0.28); color: var(--up);
+}
+.fiat-success-ic.withdraw {
+  background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.26); color: var(--accent-2);
+}
+.fiat-modal-title { font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+.fiat-modal-sub { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+
+.fiat-success-amount { margin: 16px 0 14px; font-size: 32px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+
+.fiat-success-rows {
+  display: flex; flex-direction: column; gap: 8px;
+  margin-bottom: 18px; padding: 13px 15px;
+  background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-soft); border-radius: 12px;
+  text-align: start;
+}
+.fiat-success-rows > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 12px; }
+.fiat-success-rows span { color: var(--muted-2); }
+.fiat-success-rows b { color: var(--text); font-size: 11.5px; font-weight: 600; word-break: break-all; text-align: end; }
+.fiat-modal-foot { margin-top: 11px; font-size: 11.5px; color: var(--muted-2); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 980px) {
+  .fiat-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 620px) {
+  .fiat-page { padding-top: 28px; padding-bottom: 56px; }
+  .fiat-hero h1 { font-size: 30px; }
+  .fiat-card { padding: 18px 16px; border-radius: var(--radius); }
+  .fiat-balance-num { font-size: 34px; }
+  .fiat-balance-top { flex-direction: column; }
+  .fiat-balance-cta { width: 100%; }
+  .fiat-balance-cta .btn { flex: 1; }
+  .fiat-tabs { width: 100%; }
+  .fiat-tabs button { flex: 1; min-width: 0; }
+  .fiat-input input { font-size: 22px; }
+  .fiat-methods { grid-template-columns: 1fr; }
+  .fiat-modal { padding: 24px 18px 18px; }
+  .fiat-success-amount { font-size: 27px; }
+}

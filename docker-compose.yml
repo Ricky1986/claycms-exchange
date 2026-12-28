@@ -1,0 +1,30 @@
+# 生产环境只起一个容器：前端静态文件 + cex-go API 都在这个镜像里。
+#
+# 端口只绑回环地址，公网映射由宿主机自己完成（Nginx / 负载均衡 / 防火墙转发）。
+# 生产部署把镜像换成 TCR 版本，见 docker-compose.prod.yml。
+
+services:
+  cex:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: claycms-exchange:latest
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+    # 数据库不在容器里：CEX_DB_HOST 要写容器能访问到的地址。
+    # 数据库跑在宿主机上时，用 host.docker.internal（Linux 靠下面这行也能解析）。
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      # 只绑回环地址，公网访问由宿主机自己映射。
+      # 宿主机 8080 已被其他项目占用，这里用 8788；容器内仍是 8080。
+      - "127.0.0.1:8788:8080"
+    volumes:
+      # 配置与运行数据都放这里，和本地 `go run .` 共用同一份：
+      #   .env       数据库、OKX、Sumsub 等配置（CEX_ENV_FILE 指向它）
+      #   uploads/   C2C 聊天图片（CEX_UPLOAD_DIR 指向它）
+      # 容器以 root 运行，写入的文件在宿主机上也属于 root。
+      - ./cex-go:/app/data
+      # 行情汇率快照（internal/handlers 里写到进程工作目录的 snapshots/）
+      - ./cex-go/snapshots:/app/snapshots

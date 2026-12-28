@@ -1,0 +1,172 @@
+/* ============================================================
+   交易终端（markets.html / Exchange2）
+   作用域：全部挂在 .terminal-shell 下 —— 终端自带一套配色（--accent 蓝、
+   --green/--red 自定义），必须与主站绿色系隔离，否则会污染全局变量与 .field/.row 等类。
+   ============================================================ */
+
+.terminal-shell {
+  --bg: #000000;
+  --panel: #0a0a0a;
+  --panel2: #141414;
+  --border: #1f1f1f;
+  --text: #c9ced6;
+  --muted: #737b89;
+  --green: #00b275;
+  --red: #f15057;
+  --bar: rgba(255,255,255,0.05);
+  --accent: #2f6bff;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  min-width: 1160px;
+}
+
+.terminal-shell .buy { color: var(--green) !important; }
+.terminal-shell .sell { color: var(--red) !important; }
+.terminal-shell .up { color: var(--green) !important; }
+.terminal-shell .down { color: var(--red) !important; }
+.terminal-shell .muted { color: var(--muted); }
+.terminal-shell .hidden { display: none !important; }
+
+/* ---------- topbar ---------- */
+.terminal-shell #topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--panel); border-bottom: 1px solid var(--border);
+  padding: 10px 18px; font-size: 14px;
+}
+.terminal-shell #topbar .brand { font-weight: 600; letter-spacing: .3px; }
+.terminal-shell #topbar .tag { font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 8px; border:1px solid var(--border); padding:2px 6px; border-radius: 4px; }
+/* ---------- stats row ---------- */
+.terminal-shell #stats {
+  display: flex; align-items: center; gap: 30px; flex-wrap: wrap;
+  background: var(--panel); border-bottom: 1px solid var(--border);
+  padding: 10px 18px;
+}
+.terminal-shell #symBox { position: relative; }
+.terminal-shell #symBtn {
+  background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+  padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; min-width: 130px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.terminal-shell #symBtn .caret { color: var(--muted); margin-left: 10px; }
+.terminal-shell #symMenu {
+  position: absolute; left: 0; top: 36px; z-index: 50;
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 8px;
+  width: 200px; max-height: 320px; overflow: auto; box-shadow: 0 8px 24px rgba(0,0,0,.5);
+}
+.terminal-shell #symMenu .item { padding: 7px 12px; cursor: pointer; }
+.terminal-shell #symMenu .item:hover { background: rgba(255,255,255,.06); }
+.terminal-shell #symMenu .item.active { color: var(--accent); }
+.terminal-shell #priceBox { font-size: 26px; font-weight: 600; }
+.terminal-shell #priceUnit { font-size: 12px; color: var(--muted); margin-left: 4px; font-weight: 400; }
+.terminal-shell #stats .stat { display:flex; flex-direction: column; gap:2px; font-size: 11px; color: var(--muted); }
+.terminal-shell #stats .stat b, .terminal-shell #stats .stat span:last-child { font-size: 13px; color: var(--text); font-weight: 500; }
+
+/* ---------- main grid ---------- */
+.terminal-shell #main { display: flex; height: 612px; }
+.terminal-shell #chartCol { flex: 1 1 600px; min-width: 0; display: flex; flex-direction: column; border-right: 1px solid var(--border); background: var(--bg); }
+.terminal-shell #chartBar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 1px solid var(--border); background: var(--panel); }
+.terminal-shell .seg { display: flex; gap: 2px; background: var(--panel2); border-radius: 6px; padding: 2px; }
+.terminal-shell .seg-btn {
+  background: transparent; border: 0; color: var(--muted); padding: 4px 12px;
+  border-radius: 5px; cursor: pointer; font-size: 12px;
+}
+.terminal-shell .seg-btn.active { background: var(--accent); color: #fff; }
+.terminal-shell #intvBar { margin-left: 6px; }
+.terminal-shell #kLegend { margin-left: auto; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.terminal-shell #chartWrap { position: relative; flex: 1 1 auto; min-height: 0; padding: 6px; }
+.terminal-shell #tvChart, .terminal-shell #depthWrap { position: absolute; inset: 0; width: 100%; height: 100%; }
+.terminal-shell #tvChart { display:block; }
+.terminal-shell #depthWrap { display:flex; gap:8px; padding: 8px; }
+.terminal-shell .depthBox { flex: 1 1 0; display:flex; flex-direction:column; }
+.terminal-shell .depthBox .depthTitle { font-size: 11px; color: var(--muted); margin-bottom: 2px; padding-left: 4px; }
+.terminal-shell .depthBox canvas { flex:1; width:100%; }
+.terminal-shell #chartLoading {
+  position: absolute; inset: 0; z-index: 20;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  background: rgba(0,0,0,.45); backdrop-filter: blur(2px);
+}
+.terminal-shell #chartLoading .spin {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 3px solid rgba(255,255,255,.14); border-top-color: var(--accent);
+  animation: chartSpin .8s linear infinite;
+}
+.terminal-shell #chartLoading .lbl { font-size: 12px; color: var(--muted); }
+@keyframes chartSpin { to { transform: rotate(360deg); } }
+
+/* ---------- order book ---------- */
+.terminal-shell #bookCol { width: 300px; flex: 0 0 300px; display:flex; flex-direction: column; border-right: 1px solid var(--border); background: var(--panel); overflow: hidden; }
+.terminal-shell #bookTabs { display:flex; gap:2px; padding: 8px 10px 6px; }
+.terminal-shell #bookTabs .tb { cursor:pointer; padding:2px 8px; font-size:12px; color:var(--muted); border-radius:4px; }
+.terminal-shell #bookTabs .tb.active { color:#fff; background: var(--panel2); }
+.terminal-shell .colHead { display:flex; font-size:11px; color:var(--muted); padding:4px 12px; border-bottom:1px solid var(--border); }
+.terminal-shell .colHead span { flex:1; text-align:right; }
+.terminal-shell .colHead span:first-child { text-align:left; }
+.terminal-shell #bookHeader { display:flex; font-size:11px; color:var(--muted); padding:2px 10px; }
+.terminal-shell #bookHeader span { flex:1; text-align:right; }
+.terminal-shell #bookHeader span:first-child { text-align:left; }
+.terminal-shell .bookBlock { position: relative; }
+.terminal-shell .row { position: relative; height: 20px; line-height: 20px; font-size: 12px; display:flex; padding: 0 10px; cursor: pointer; }
+.terminal-shell .row .bar { position:absolute; right:0; top:0; bottom:0; opacity:.16; }
+.terminal-shell .row.sell .bar { background: var(--red); }
+.terminal-shell .row.buy .bar { background: var(--green); }
+.terminal-shell .row .p { width: 34%; z-index:1; }
+.terminal-shell .row .a { width: 33%; text-align:right; z-index:1; }
+.terminal-shell .row .c { width: 33%; text-align:right; z-index:1; }
+.terminal-shell .row.sell .p { color: var(--red); }
+.terminal-shell .row.buy .p { color: var(--green); }
+.terminal-shell .row.empty { opacity: 0; cursor: default; }
+.terminal-shell #priceDivider {
+  display:flex; justify-content:space-between; align-items:center;
+  padding: 6px 10px; border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+  font-size: 16px; font-weight: 600; background: var(--panel2);
+}
+
+/* ---------- trades ---------- */
+.terminal-shell #bookBody, .terminal-shell #tradeBody { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.terminal-shell .colHead span:first-child { flex:1.2; }
+.terminal-shell #tradeList { flex:1; overflow-y:auto; font-size:12px; }
+.terminal-shell .trow { display:flex; padding: 0 12px; height: 22px; line-height:22px; border-bottom:1px solid rgba(255,255,255,.03); }
+.terminal-shell .trow span { flex:1; text-align:right; white-space: nowrap; }
+.terminal-shell .trow span:first-child { text-align:left; flex:1.2; }
+.terminal-shell .trow .time { color: var(--muted); }
+
+/* ---------- bottom row ---------- */
+.terminal-shell #bottom { display:flex; border-top:1px solid var(--border); }
+.terminal-shell #orderCol { flex:1 1 auto; min-width:0; border-right:1px solid var(--border); background: var(--panel); }
+.terminal-shell #orderCol .seg { margin: 10px 12px; display:inline-flex; }
+
+/* ---------- order form ---------- */
+.terminal-shell #formCol { width: 360px; flex: 0 0 360px; background: var(--panel); padding: 12px; }
+.terminal-shell #formTop { display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px; }
+.terminal-shell #formTop .formTitle { font-weight:600; }
+.terminal-shell #twoCol { display:flex; flex-direction: column; gap:12px; }
+.terminal-shell .side { flex:1; border:1px solid var(--border); border-radius:8px; padding: 10px 12px; background: var(--panel2); }
+.terminal-shell .sideHead { font-size:13px; font-weight:600; margin-bottom:6px; }
+.terminal-shell .sideHead.buy { color: var(--green); }
+.terminal-shell .sideHead.sell { color: var(--red); }
+.terminal-shell .field { display:flex; align-items:center; gap:8px; margin: 6px 0; }
+.terminal-shell .field label { width: 62px; color: var(--muted); font-size: 12px; }
+.terminal-shell .field input, .terminal-shell .avail input {
+  flex:1; background: var(--bg); border:1px solid var(--border); color: var(--text);
+  border-radius: 4px; padding: 5px 8px; font-size: 13px; min-width: 0;
+}
+.terminal-shell .field .unit { font-size: 11px; color: var(--muted); }
+.terminal-shell .field.out b { color: var(--text); font-size: 13px; font-weight:500; }
+.terminal-shell .avail { display:flex; align-items:center; gap:6px; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.terminal-shell .avail input { flex: 0 0 90px; text-align:right; }
+.terminal-shell .slider { margin: 10px 0 6px; }
+.terminal-shell .slider input[type=range] { width: 100%; accent-color: var(--accent); }
+.terminal-shell .slider .marks { display:flex; justify-content:space-between; font-size:10px; color:var(--muted); }
+.terminal-shell .hint { font-size: 11px; color: var(--muted); min-height: 14px; margin: 4px 0; }
+.terminal-shell .act { width:100%; border:0; color:#fff; border-radius:6px; padding:7px; font-size:14px; cursor:pointer; margin-top:4px; }
+/* 按钮同时带 .buy/.sell，会被上面的 .terminal-shell .buy/.sell(!important) 染色，
+   导致绿底绿字/红底红字看不见 —— 这里必须用 !important 压回去。 */
+.terminal-shell .act.buy { background: var(--green); color: #fff !important; }
+.terminal-shell .act.sell { background: var(--red); color: #fff !important; }
+
+.terminal-shell ::-webkit-scrollbar { width: 8px; height: 8px; }
+.terminal-shell ::-webkit-scrollbar-thumb { background: #333333; border-radius: 4px; }
+
+/* 终端页允许横向滚动（主站 body 默认 overflow-x: hidden） */
+body.terminal-page { overflow-x: auto; }

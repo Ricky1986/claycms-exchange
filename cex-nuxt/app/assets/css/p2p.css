@@ -1,0 +1,286 @@
+/* ============================================================
+   P2P 交易页（/p2p）
+   作用域全部挂在 .p2p-page / .p2p-modal 下，配色只用 main.css 的 token。
+   弹窗壳子复用全局 .modal-backdrop / .modal-card / .modal-close。
+   ============================================================ */
+
+.p2p-page { padding-top: 44px; padding-bottom: 80px; }
+
+/* ---------- 页头 ---------- */
+.p2p-hero { max-width: 640px; }
+.p2p-kicker {
+  display: inline-block; margin-bottom: 10px;
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.18em; color: var(--accent-2);
+}
+.p2p-hero h1 {
+  font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
+  background: linear-gradient(120deg, #fff 0%, #9fdfe8 60%, var(--accent-2) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.p2p-hero p { margin-top: 10px; color: var(--muted); font-size: 14px; }
+
+/* ---------- 主面板 ---------- */
+.p2p-panel {
+  margin-top: 26px;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 20px 22px 8px;
+  box-shadow: 0 24px 80px -40px rgba(0, 0, 0, 0.7);
+}
+
+.p2p-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--border-soft);
+}
+.p2p-sides { display: inline-flex; gap: 4px; padding: 4px; background: rgba(255, 255, 255, 0.03); border-radius: 12px; }
+.p2p-sides button {
+  min-width: 96px; padding: 10px 22px; border: 1px solid transparent; border-radius: 9px;
+  background: transparent; color: var(--muted); font-size: 15px; font-weight: 700;
+  cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+}
+.p2p-sides button:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+.p2p-sides button.buy.on {
+  background: rgba(22, 199, 132, 0.12); border-color: rgba(22, 199, 132, 0.3); color: var(--up);
+}
+.p2p-sides button.sell.on {
+  background: rgba(234, 57, 67, 0.12); border-color: rgba(234, 57, 67, 0.3); color: var(--down);
+}
+.p2p-tip { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.p2p-tip .dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--up);
+  box-shadow: 0 0 8px rgba(22, 199, 132, 0.8);
+}
+
+/* ---------- 筛选 ---------- */
+.p2p-filterbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  flex-wrap: wrap; padding: 14px 0; border-bottom: 1px solid var(--border-soft);
+}
+.p2p-assets { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.p2p-assets button {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 12px 7px 7px; border-radius: 999px;
+  border: 1px solid transparent; background: transparent; color: var(--muted);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.p2p-assets button:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); }
+.p2p-assets button.on { background: rgba(255, 255, 255, 0.06); border-color: var(--border); color: var(--text); }
+.p2p-coin {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  font-size: 11px; font-weight: 800; color: #06110c; flex-shrink: 0;
+}
+
+.p2p-filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.p2p-amount {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 12px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+  color: var(--muted-2); font-size: 13px;
+  transition: border-color .15s;
+}
+.p2p-amount:focus-within { border-color: rgba(34, 211, 238, 0.32); }
+.p2p-amount input {
+  width: 120px; border: none; outline: none; background: none;
+  color: var(--text); font-family: var(--mono); font-size: 13px;
+}
+.p2p-amount input::placeholder { color: var(--muted-2); font-family: inherit; }
+
+.p2p-pays { display: inline-flex; gap: 4px; padding: 4px; background: rgba(255, 255, 255, 0.03); border-radius: 10px; }
+.p2p-pays button {
+  padding: 5px 12px; border: none; border-radius: 7px; background: transparent;
+  color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.p2p-pays button:hover { color: var(--text); }
+.p2p-pays button.on { background: var(--accent); color: #e8f4f0; }
+
+/* ---------- 列表头 ---------- */
+.p2p-listhead {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 4px 10px; font-size: 12px; color: var(--muted-2);
+}
+.p2p-listhead span:first-child { font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+
+/* ---------- 广告行 ---------- */
+.p2p-list { display: flex; flex-direction: column; }
+.p2p-ad {
+  display: grid;
+  grid-template-columns: minmax(190px, 1.5fr) minmax(120px, .9fr) minmax(160px, 1.1fr) minmax(120px, .9fr) auto;
+  align-items: center; gap: 16px;
+  padding: 16px 4px; border-top: 1px solid var(--border-soft);
+  transition: background .15s;
+}
+.p2p-ad:hover { background: rgba(255, 255, 255, 0.018); }
+
+.p2p-merchant { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.p2p-avatar {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 38px; height: 38px; border-radius: 50%;
+  background: linear-gradient(135deg, #1d2a2e, #0e1416);
+  border: 1px solid var(--border); color: var(--accent-2);
+  font-size: 15px; font-weight: 800;
+}
+.p2p-merchant-body { min-width: 0; }
+.p2p-merchant-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.p2p-merchant-text {
+  font-size: 14px; font-weight: 700; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.p2p-badge {
+  flex-shrink: 0; padding: 1px 7px; border-radius: 5px;
+  background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.22);
+  color: var(--accent-2); font-size: 10.5px; font-weight: 700; white-space: nowrap;
+}
+.p2p-merchant-stats {
+  margin-top: 2px; font-size: 11.5px; color: var(--muted-2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.p2p-price, .p2p-limit, .p2p-pays-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.p2p-k { font-size: 11px; color: var(--muted-2); }
+.p2p-price strong { font-size: 18px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+.p2p-limit > span:nth-child(2) { font-size: 13px; color: var(--text); }
+.p2p-sub { font-size: 11.5px; color: var(--muted-2); }
+
+.p2p-pay-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.p2p-pay-tag {
+  padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 600; white-space: nowrap;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); color: var(--muted);
+}
+.p2p-pay-tag.alipay { color: #4aa8ff; border-color: rgba(74, 168, 255, 0.25); background: rgba(74, 168, 255, 0.07); }
+.p2p-pay-tag.wechat { color: #3ecf6e; border-color: rgba(62, 207, 110, 0.25); background: rgba(62, 207, 110, 0.07); }
+
+.p2p-action { display: flex; justify-content: flex-end; }
+.p2p-cta { min-width: 118px; padding: 10px 18px; font-size: 13.5px; }
+.p2p-cta:disabled { filter: none; opacity: .5; }
+
+/* ---------- 空状态 / 加载 / 错误 ---------- */
+.p2p-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  min-height: 260px; padding: 40px 20px 48px; text-align: center;
+}
+.p2p-state h2 { font-size: 16px; font-weight: 700; color: var(--text); }
+.p2p-state p { font-size: 13px; color: var(--muted); }
+.p2p-empty-ic {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+  border: 1px solid var(--border); background: rgba(255, 255, 255, 0.02);
+  color: var(--muted-2); font-size: 22px;
+}
+
+.p2p-footnote {
+  margin-top: 16px; padding-left: 12px; border-left: 2px solid var(--border);
+  font-size: 12px; line-height: 1.6; color: var(--muted-2);
+}
+
+/* ============================================================
+   下单确认弹窗
+   ============================================================ */
+.p2p-modal {
+  max-width: 440px; padding: 26px 26px 22px;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.9);
+}
+
+.p2p-modal-head { padding-inline-end: 36px; }
+.p2p-modal-tag {
+  display: inline-block; margin-bottom: 8px; padding: 2px 9px; border-radius: 5px;
+  font-size: 11px; font-weight: 800; letter-spacing: .04em;
+}
+.p2p-modal-tag.buy { color: var(--up); background: rgba(22, 199, 132, 0.1); border: 1px solid rgba(22, 199, 132, 0.25); }
+.p2p-modal-tag.sell { color: var(--down); background: rgba(234, 57, 67, 0.1); border: 1px solid rgba(234, 57, 67, 0.25); }
+.p2p-modal-head h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+.p2p-modal-head h2 span { font-size: 13px; font-weight: 600; color: var(--muted-2); letter-spacing: 0; }
+.p2p-modal-head p { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+.p2p-modal-head p b { color: var(--text); font-weight: 600; }
+
+.p2p-modal-rows {
+  display: flex; flex-wrap: wrap; gap: 8px 24px;
+  margin: 16px 0 18px; padding: 11px 14px;
+  background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-soft); border-radius: 10px;
+}
+.p2p-modal-row { display: flex; flex-direction: column; gap: 1px; }
+.p2p-modal-row span { font-size: 11px; color: var(--muted-2); }
+.p2p-modal-row b { font-size: 13px; font-weight: 600; color: var(--text); }
+
+.p2p-modal-label { display: block; margin-bottom: 7px; font-size: 12px; color: var(--muted); font-weight: 500; }
+
+.p2p-input {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 15px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+  transition: border-color .15s, background .15s;
+}
+.p2p-input:focus-within { border-color: rgba(34, 211, 238, 0.36); background: rgba(255, 255, 255, 0.045); }
+.p2p-input span { font-size: 20px; color: var(--muted); }
+.p2p-input input {
+  flex: 1; min-width: 0; border: none; outline: none; background: none;
+  color: var(--text); font-family: var(--mono); font-size: 24px; font-weight: 700;
+}
+
+.p2p-quick { display: flex; gap: 7px; margin-top: 9px; flex-wrap: wrap; }
+.p2p-quick button {
+  flex: 1; min-width: 72px; padding: 6px 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: rgba(255, 255, 255, 0.02);
+  color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.p2p-quick button:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); border-color: var(--muted-2); }
+
+.p2p-calc {
+  display: flex; flex-direction: column; gap: 7px;
+  margin: 16px 0; padding: 13px 15px;
+  background: rgba(34, 211, 238, 0.03); border: 1px solid rgba(34, 211, 238, 0.12); border-radius: 12px;
+}
+.p2p-calc-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 12.5px; }
+.p2p-calc-row span { color: var(--muted); }
+.p2p-calc-row b { color: var(--text); font-size: 13px; font-weight: 700; text-align: end; }
+
+.p2p-pay-pick { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.p2p-pay-pick button {
+  flex: 1; min-width: 96px; padding: 9px 12px; border-radius: 9px;
+  border: 1px solid var(--border); background: rgba(255, 255, 255, 0.02);
+  color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.p2p-pay-pick button:hover { background: rgba(255, 255, 255, 0.05); color: var(--text); }
+.p2p-pay-pick button.on { border-color: rgba(34, 211, 238, 0.45); background: rgba(34, 211, 238, 0.09); color: var(--accent-2); }
+
+.p2p-modal-note { min-height: 18px; margin-bottom: 12px; font-size: 12px; line-height: 1.5; color: var(--muted-2); }
+.p2p-modal-note.err { color: var(--down); }
+
+.p2p-submit { padding: 12px 20px; font-size: 14.5px; }
+.p2p-modal-foot { margin-top: 11px; text-align: center; font-size: 11.5px; color: var(--muted-2); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 980px) {
+  .p2p-ad { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; padding: 16px 4px; }
+  .p2p-merchant, .p2p-action { grid-column: 1 / -1; }
+  .p2p-action { justify-content: stretch; }
+  .p2p-cta { width: 100%; }
+  .p2p-filterbar { flex-direction: column; align-items: stretch; gap: 12px; }
+  .p2p-filters { justify-content: space-between; }
+}
+
+@media (max-width: 620px) {
+  .p2p-page { padding-top: 28px; padding-bottom: 56px; }
+  .p2p-hero h1 { font-size: 30px; }
+  .p2p-panel { padding: 16px 14px 6px; border-radius: var(--radius); }
+  .p2p-sides { width: 100%; }
+  .p2p-sides button { flex: 1; min-width: 0; }
+  .p2p-tip { display: none; }
+  .p2p-ad { grid-template-columns: 1fr; gap: 12px; }
+  .p2p-price, .p2p-limit, .p2p-pays-cell {
+    flex-direction: row; align-items: baseline; justify-content: space-between; gap: 10px;
+  }
+  .p2p-price strong { font-size: 16px; }
+  .p2p-filters { flex-direction: column; align-items: stretch; }
+  .p2p-amount { justify-content: center; }
+  .p2p-amount input { width: 100%; }
+  .p2p-pays { justify-content: space-between; }
+  .p2p-pays button { flex: 1; }
+  .p2p-modal { padding: 22px 18px 18px; }
+  .p2p-modal-head h2 { font-size: 21px; }
+  .p2p-quick button { min-width: 0; }
+}

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>cex-go 后端接口文档</title>
+<style>
+  :root{
+    --bg:#0b0e14; --card:#12161f; --card2:#171c27; --line:#232a38;
+    --text:#e6e9ef; --muted:#8b93a5; --accent:#00b275; --accent2:#4d7cfe;
+    --warn:#f0a53d; --danger:#f15057; --code:#e8b04b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:960px;margin:0 auto;padding:40px 24px 80px;}
+  header{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:32px;}
+  h1{font-size:26px;margin:0 0 6px;}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  header p{margin:0;color:var(--muted);}
+  .meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;}
+  .chip{font-size:12px;color:var(--muted);background:var(--card2);border:1px solid var(--line);padding:4px 10px;border-radius:20px;}
+  h2{font-size:18px;margin:36px 0 14px;padding-left:10px;border-left:3px solid var(--accent);}
+  .ep{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:16px;overflow:hidden;}
+  .ep-head{display:flex;align-items:center;gap:12px;padding:14px 18px;flex-wrap:wrap;}
+  .method{font-weight:700;font-size:12px;color:#fff;padding:4px 10px;border-radius:6px;letter-spacing:.5px;min-width:58px;text-align:center;}
+  .m-get{background:#2b6e3b}.m-post{background:#2b5d9e}.m-delete{background:#9e3b2b}
+  .path{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:14px;color:var(--text);}
+  .auth{margin-left:auto;font-size:12px;color:var(--muted);}
+  .auth.req{color:var(--warn);}
+  .ep-body{padding:0 18px 18px;border-top:1px solid var(--line);}
+  .desc{padding:12px 0 4px;color:var(--muted);}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{color:var(--muted);font-weight:600;background:var(--card2);}
+  td.mono,code{font-family:ui-monospace,Consolas,Menlo,monospace;}
+  pre{background:#0a0d12;border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:12.5px;line-height:1.55;}
+  pre code{color:var(--code);}
+  .kv{color:var(--accent)} .str{color:#7ee0a3} .num{color:#6aa9ff}
+  .tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:4px;background:var(--card2);border:1px solid var(--line);color:var(--muted);margin-left:6px;}
+  .note{background:rgba(240,165,61,.08);border:1px solid rgba(240,165,61,.3);border-radius:8px;padding:10px 14px;color:#e8c9a0;font-size:13px;margin-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="grad">cex-go</span> 后端接口文档</h1>
+    <p>ClayCMS 交易所后端 · 前缀 <code>/v1</code> · 鉴权使用 <code>Authorization: Bearer &lt;token&gt;</code></p>
+    <div class="meta">
+      <span class="chip">Base URL：http://localhost:8080</span>
+      <span class="chip">数据库：MySQL localhost:3306 / cex</span>
+      <span class="chip">演示账户：demo@example.com / demo1234</span>
+    </div>
+  </header>
+
+  <h2>鉴权接口</h2>
+
+  <div class="ep">
+    <div class="ep-head"><span class="method m-post">POST</span><span class="path">/v1/auth/register</span><span class="auth">公开</span></div>
+    <div class="ep-body">
+      <p class="desc">注册新用户，成功后直接签发 JWT。演示模式（CEX_SEED_DEMO=true）下自动发放起始余额（USDT 10000 / BTC 1 / ETH 10）。</p>
+      <pre><code>{
+  <span class="kv">"email"</span>: <span class="str">"bob@example.com"</span>,
+  <span class="kv">"password"</span>: <span class="str">"password123"</span>   <span class="num">// 至少 8 位</span>
+}</code></pre>
+      <p class="desc">响应 <code>201</code>：</p>
+      <pre><code>{
+  <span class="kv">"token"</span>: <span class="str">"eyJhbGciOi..."</span>,
+  <span class="kv">"user"</span>: { <span class="kv">"id"</span>: <span class="num">2</span>, <span class="kv">"email"</span>: <span class="str">"bob@example.com"</span> }
+}</code></pre>
+      <p class="desc">错误：<code>400</code> 邮箱/密码无效 · <code>409</code> 该邮箱已注册</p>
+    </div>
+  </div>
+
+  <div class="ep">
+    <div class="ep-head"><span class="method m-post">POST</span><span class="path">/v1/auth/login</span><span class="auth">公开</span></div>
+    <div class="ep-body">
+      <p class="desc">校验邮箱密码并签发 JWT。</p>
+      <pre><code>{
+  <span class="kv">"email"</span>: <span class="str">"demo@example.com"</span>,
+  <span class="kv">"password"</span>: <span class="str">"demo1234"</span>
+}</code></pre>
+      <p class="desc">响应 <code>200</code>：<code>{"token":"...","user":{"id":1,"email":"demo@example.com"}}</code>；错误 <code>401</code> 邮箱或密码错误</p>
+    </div>
+  </div>
+
+  <div class="ep">
+    <div class="ep-head"><span class="method m-get">GET</span><span class="path">/v1/auth/me</span><span class="auth req">需鉴权</span></div>
+    <div class="ep-body">
+      <p class="desc">返回当前登录用户信息。</p>
+      <pre><code>{
+  <span class="kv">"id"</span>: <span class="num">1</span>,
+  <span class="kv">"email"</span>: <span class="str">"demo@example.com"</span>,
+  <span class="kv">"created_at"</span>: <span class="str">"2026-09-10T17:39:45+08:00"</span>
+}</code></pre>
+    </div>
+  </div>
+
+  <h2>账户接口</h2>
+
+  <div class="ep">
+    <div class="ep-head"><span class="method m-get">GET</span><span class="path">/v1/account</span><span class="auth req">需鉴权</span></div>
+    <div class="ep-body">
+      <p class="desc">返回当前用户全部币种余额（available 可用 / frozen 冻结）。</p>
+      <pre><code>{
+  <span class="kv">"balances"</span>: [
+    { <span class="kv">"asset"</span>: <span class="str">"BTC"</span>,  <span class="kv">"available"</span>: <span class="num">1.5</span>, <span class="kv">"frozen"</span>: <span class="num">0.375</span> },
+    { <span class="kv">"asset"</span>: <span class="str">"USDT"</span>, <span class="kv">"available"</span>: <span class="num">110000</span>, <span class="kv">"frozen"</span>: <span class="num">0</span> }
+  ]
+}</code></pre>
+    </div>
+  </div>
+
+  <h2>交易接口</h2>
+
+  <div class="ep">
+    <div class="ep-head"><span class="method m-post">POST</span><span class="path">/v1/order</span><span class="auth req">需鉴权</span></div>
+    <div class="ep-body">
+      <p class="desc">下单并撮合。<code>type</code> 为 <code>limit</code> 时必填 <code>price</code>；<code>market</code> 时省略（市价单未成交部分自动撤销）。</p>
+      <pre><code>{
+  <span class="kv">"symbol"</span>:   <span class="str">"BTCUSDT"</span>,
+  <span class="kv">"side"</span>:     <span class="str">"buy"</span>,          <span class="num">// buy | sell</span>
+  <span class="kv">"type"</span>:     <span class="str">"limit"</span>,        <span class="num">// limit | market</span>
+  <span class="kv">"price"</span>:    <span class="num">80000</span>,         <span class="num">// 限价必填</span>
+  <span class="kv">"quantity"</span>: <span class="num">0.2</span>
+}</code></pre>
+      <p class="desc">响应 <code>200</code>：订单 + 本次成交（金额/数量为无尾零 JSON 数字）：</p>
+      <pre><code>{
+  <span class="kv">"order"</span>: {
+    <span class="kv">"id"</span>: <span class="num">2</span>, <span class="kv">"user_id"</span>: <span class="num">2</span>, <span class="kv">"symbol"</span>: <span class="str">"BTCUSDT"</span>,
+    <span class="kv">"side"</span>: <span class="str">"buy"</span>, <span class="kv">"type"</span>: <span class="str">"market"</span>, <span class="kv">"price"</span>: <span class="num">0</span>,
+    <span class="kv">"quantity"</span>: <span class="num">0.2</span>, <span class="kv">"filled_quantity"</span>: <span class="num">0.125</span>,
+    <span class="kv">"status"</span>: <span class="str">"canceled"</span>, <span class="kv">"created_at"</span>: <span class="str">"..."</span>
+  },
+  <span class="kv">"trades"</span>: [
+    { <span class="kv">"id"</span>: <span class="num">1</span>, <span class="kv">"symbol"</span>: <span class="str">"BTCUSDT"</span>, <span class="kv">"price"</span>: <span class="num">80000</span>, <span class="kv">"quantity"</span>: <span class="num">0.125</span>,
+      <span class="kv">"buy_order_id"</span>: <span class="num">2</span>, <span class="kv">"sell_order_id"</span>: <span class="num">1</span>,
+      <span class="kv">"buyer_id"</span>: <span class="num">2</span>, <span class="kv">"seller_id"</span>: <span class="num">1</span>, <span class="kv">"created_at"</span>: <span class="str">"..."</span> }
+  ]
+}</code></pre>
+      <p class="desc">订单状态：<code>open</code>（挂单）· <code>partial</code>（部分成交）· <code>filled</code>（已成交）· <code>canceled</code>（已撤单）。</p>
+      <div class="note">错误：<code>404</code> 交易对不存在 · <code>400</code> 余额不足 / 订单参数无效</div>
+    </div>
+  </div>
+
+  <div class="ep">
+    <div class="ep-head"><span class="method m-delete">DELETE</span><span class="path">/v1/order?id=3</span><span class="auth req">需鉴权</span></div>
+    <div class="ep-body">
+      <p class="desc">撤销本人未完成订单并解冻剩余资金。</p>
+      <pre><code>curl -X DELETE 'http://localhost:8080/v1/order?id=3' -H "Authorization: Bearer $TOKEN"</code></pre>
+      <p class="desc">响应 <code>200</code>：<code>{"order":{...status:"canceled"...}}</code>；错误 <code>404</code> 订单不存在 · <code>400</code> 已不可撤单</p>
+    </div>
+  </div>
+
+  <div class="ep">
+    <div class="ep-head"><span class="method m-get">GET</span><span class="path">/v1/orders</span><span class="auth req">需鉴权</span></div>
+    <div class="ep-body">
+      <p class="desc">当前用户未完成订单（open / partial）。响应 <code>{"orders":[...]}</code></p>
+    </div>
+  </div>
+
+  <div class="ep">
+    <div class="ep-head"><span class="method m-get">GET</span><span class="path">/v1/orders/history</span><span class="auth req">需鉴权</span></div>
+    <div class="ep-body">
+      <p class="desc">当前用户历史订单（filled / canceled）。响应 <code>{"orders":[...]}</code></p>
+    </div>
+  </div>
+
+  <div class="ep">
+    <div class="ep-head"><span class="method m-get">GET</span><span class="path">/v1/trades</span><span class="auth req">需鉴权</span></div>
+    <div class="ep-body">
+      <p class="desc">当前用户成交记录。响应 <code>{"trades":[...]}</code></p>
+    </div>
+  </div>
+
+  <h2>C2C 法币接口</h2>
+
+  <div class="ep">
+    <div class="ep-head"><span class="method m-post">POST</span><span class="path">/v1/c2c/order</span><span class="auth req">需鉴权</span></div>
+    <div class="ep-body">
+      <p class="desc">创建 C2C 法币订单：买币页以 CNY 通过支付宝/微信向做市方付款。与上面现货的 <code>/v1/order</code> 完全隔离——<b>不撮合、不冻结或扣减余额</b>，法币转账发生在平台之外。</p>
+      <pre><code>{
+  <span class="kv">"asset"</span>:      <span class="str">"BTC"</span>,        <span class="num">// 裸币种，取任意交易对的 base 或 quote</span>
+  <span class="kv">"side"</span>:       <span class="str">"buy"</span>,        <span class="num">// buy | sell</span>
+  <span class="kv">"quantity"</span>:   <span class="str">"0.01"</span>,       <span class="num">// 币数量</span>
+  <span class="kv">"amount"</span>:     <span class="str">"5600.00"</span>,    <span class="num">// 法币总额，即用户在确认弹窗上确认的值</span>
+  <span class="kv">"pay_method"</span>: <span class="str">"alipay"</span>      <span class="num">// alipay | wechat</span>
+}</code></pre>
+      <p class="desc">响应 <code>200</code>：</p>
+      <pre><code>{
+  <span class="kv">"order"</span>: {
+    <span class="kv">"id"</span>: <span class="num">1</span>, <span class="kv">"order_no"</span>: <span class="str">"C2C202609151100163703"</span>, <span class="kv">"user_id"</span>: <span class="num">1</span>,
+    <span class="kv">"asset"</span>: <span class="str">"BTC"</span>, <span class="kv">"fiat"</span>: <span class="str">"CNY"</span>, <span class="kv">"side"</span>: <span class="str">"buy"</span>,
+    <span class="kv">"price"</span>: <span class="num">560000</span>, <span class="kv">"quantity"</span>: <span class="num">0.01</span>, <span class="kv">"amount"</span>: <span class="num">5600</span>,
+    <span class="kv">"pay_method"</span>: <span class="str">"alipay"</span>, <span class="kv">"status"</span>: <span class="str">"pending"</span>,
+    <span class="kv">"expires_at"</span>: <span class="str">"2026-09-15T11:15:16+08:00"</span>, <span class="kv">"created_at"</span>: <span class="str">"..."</span>
+  }
+}</code></pre>
+      <p class="desc"><code>amount</code> 为权威值，<code>price</code>（单价）由后端按 <code>amount / quantity</code> 反推。<code>expires_at</code> 由服务端在创建时写入，固定为当前时间 <b>+30 分钟</b>，不接受客户端传时间。</p>
+      <p class="desc">状态当前只会写入 <code>pending</code>；<code>paid</code> / <code>completed</code> / <code>canceled</code> / <code>expired</code> 是数据库 ENUM 预留值，尚无接口写入。</p>
+      <div class="note">错误：<code>401</code> 未登录 · <code>404</code> 币种不存在 · <code>400</code> 订单参数无效（side / pay_method / 数量金额非法）· <code>400</code> 请求体无效</div>
+    </div>
+  </div>
+
+  <div class="ep">
+    <div class="ep-head"><span class="method m-get">GET</span><span class="path">/v1/c2c/orders/:orderNo</span><span class="auth req">需鉴权</span></div>
+    <div class="ep-body">
+      <p class="desc">按订单号查询<b>本人</b>的单笔 C2C 订单。下单成功后前端跳转 <code>/order/:orderNo</code>，用这个接口重新拉取数据，因此刷新页面或直接打开链接都能正常显示。</p>
+      <p class="desc">响应 <code>200</code>：结构与上面下单接口的 <code>order</code> 对象完全一致。</p>
+      <pre><code>{
+  <span class="kv">"order"</span>: {
+    <span class="kv">"order_no"</span>: <span class="str">"C2C202609151100163703"</span>, <span class="kv">"asset"</span>: <span class="str">"BTC"</span>, <span class="kv">"side"</span>: <span class="str">"buy"</span>,
+    <span class="kv">"price"</span>: <span class="num">560000</span>, <span class="kv">"quantity"</span>: <span class="num">0.01</span>, <span class="kv">"amount"</span>: <span class="num">5600</span>,
+    <span class="kv">"pay_method"</span>: <span class="str">"alipay"</span>, <span class="kv">"status"</span>: <span class="str">"pending"</span>,
+    <span class="kv">"expires_at"</span>: <span class="str">"2026-09-15T11:15:16+08:00"</span>, <span class="kv">"created_at"</span>: <span class="str">"..."</span>
+  }
+}</code></pre>
+      <p class="desc">查询按 <code>user_id</code> 过滤：订单号不存在、以及订单属于其他用户，都返回同一个 <code>404</code>，不泄露订单是否存在。付款倒计时由前端按 <code>expires_at</code> 计算，后端不校验也不改状态。</p>
+      <div class="note">错误：<code>401</code> 未登录 · <code>404</code> 订单不存在</div>
+    </div>
+  </div>
+
+  <div class="ep">
+    <div class="ep-head"><span class="method m-get">GET</span><span class="path">/v1/c2c/orders</span><span class="auth req">需鉴权</span></div>
+    <div class="ep-body">
+      <p class="desc">返回<b>本人</b>的全部 C2C 订单，供订单列表页（<code>/orders</code>）使用。与上面的详情接口共用同一份订单数据，元素结构完全一致。</p>
+      <p class="desc">按创建时间倒序（<code>ORDER BY id DESC</code>，<code>id</code> 是自增主键、与创建时间同序），最多返回 200 条。不按 <code>status</code> 过滤，也不分页。</p>
+      <pre><code>{
+  <span class="kv">"orders"</span>: [
+    {
+      <span class="kv">"order_no"</span>: <span class="str">"C2C202609151110089310"</span>, <span class="kv">"asset"</span>: <span class="str">"USDT"</span>, <span class="kv">"side"</span>: <span class="str">"buy"</span>,
+      <span class="kv">"price"</span>: <span class="num">7.2</span>, <span class="kv">"quantity"</span>: <span class="num">100</span>, <span class="kv">"amount"</span>: <span class="num">720</span>,
+      <span class="kv">"pay_method"</span>: <span class="str">"alipay"</span>, <span class="kv">"status"</span>: <span class="str">"pending"</span>, <span class="kv">"expires_at"</span>: <span class="str">"..."</span>
+    }
+  ]
+}</code></pre>
+      <p class="desc">没有订单时返回 <code>{"orders":[]}</code>，不是 <code>null</code>。注意 <code>status</code> 当前只可能是 <code>pending</code>——后端没有超时任务，到点未付款的订单在库里仍是 <code>pending</code>，「已超时」由前端按 <code>expires_at</code> 推导用于显示。</p>
+      <div class="note">错误：<code>401</code> 未登录 · <code>500</code> 查询订单失败</div>
+    </div>
+  </div>
+
+  <h2>行情接口（公开）</h2>
+
+  <div class="ep">
+    <div class="ep-head"><span class="method m-get">GET</span><span class="path">/v1/ticker?symbol=BTCUSDT</span><span class="auth">公开</span></div>
+    <div class="ep-body">
+      <p class="desc">最新价与近 24h 统计（无成交时回落到参考价）。</p>
+      <pre><code>{
+  <span class="kv">"symbol"</span>: <span class="str">"BTCUSDT"</span>,
+  <span class="kv">"last"</span>: <span class="num">80000</span>,
+  <span class="kv">"high"</span>: <span class="num">80000</span>,
+  <span class="kv">"low"</span>: <span class="num">80000</span>,
+  <span class="kv">"volume"</span>: <span class="num">0.125</span>,
+  <span class="kv">"quote_volume"</span>: <span class="num">10000</span>,
+  <span class="kv">"change_pct"</span>: <span class="num">0.2154</span>
+}</code></pre>
+    </div>
+  </div>
+
+  <div class="ep">
+    <div class="ep-head"><span class="method m-get">GET</span><span class="path">/v1/depth?symbol=BTCUSDT&amp;limit=20</span><span class="auth">公开</span></div>
+    <div class="ep-body">
+      <p class="desc">真实订单簿快照（按价格档聚合）：<code>bids</code> 买价降序、<code>asks</code> 卖价升序。<code>limit</code> 默认 20，最大 100。</p>
+      <pre><code>{
+  <span class="kv">"symbol"</span>: <span class="str">"BTCUSDT"</span>,
+  <span class="kv">"bids"</span>: [ { <span class="kv">"price"</span>: <span class="num">79000</span>, <span class="kv">"quantity"</span>: <span class="num">0.1</span> } ],
+  <span class="kv">"asks"</span>: [ { <span class="kv">"price"</span>: <span class="num">80000</span>, <span class="kv">"quantity"</span>: <span class="num">0.375</span> } ]
+}</code></pre>
+    </div>
+  </div>
+
+  <h2>汇率接口（公开）</h2>
+
+  <div class="ep">
+    <div class="ep-head"><span class="method m-get">GET</span><span class="path">/v1/fx/latest</span><span class="auth">公开</span></div>
+    <div class="ep-body">
+      <p class="desc">最新 USD/CNY 汇率（透传 Frankfurter，聚合 ECB 每日参考汇率）。币种对写死为 USD→CNY。</p>
+      <pre><code>{
+  <span class="kv">"amount"</span>: <span class="num">1</span>,
+  <span class="kv">"base"</span>: <span class="str">"USD"</span>,
+  <span class="kv">"date"</span>: <span class="str">"2026-09-10"</span>,
+  <span class="kv">"rates"</span>: { <span class="kv">"CNY"</span>: <span class="num">6.7063</span> }
+}</code></pre>
+      <p class="desc">错误：<code>502</code> 上游汇率服务不可用</p>
+    </div>
+  </div>
+
+  <div class="ep">
+    <div class="ep-head"><span class="method m-get">GET</span><span class="path">/v1/fx/history?range=1m</span><span class="auth">公开</span></div>
+    <div class="ep-body">
+      <p class="desc">USD/CNY 历史汇率序列（工作日粒度，含端点）。<code>range</code> 必填，取值 <code>1m</code> / <code>3m</code> / <code>1y</code>，对应往前 30 / 90 / 365 天，区间由服务端按 UTC 日期换算（大小写敏感）。返回结构与 Frankfurter 一致：<code>rates</code> 按日期 → 币种 → 汇率嵌套。</p>
+      <pre><code>{
+  <span class="kv">"base"</span>: <span class="str">"USD"</span>,
+  <span class="kv">"start_date"</span>: <span class="str">"2026-08-12"</span>,
+  <span class="kv">"end_date"</span>: <span class="str">"2026-09-11"</span>,
+  <span class="kv">"rates"</span>: {
+    <span class="str">"2026-08-12"</span>: { <span class="kv">"CNY"</span>: <span class="num">6.7432</span> },
+    <span class="str">"2026-09-10"</span>: { <span class="kv">"CNY"</span>: <span class="num">6.7063</span> }
+  }
+}</code></pre>
+      <p class="desc">副作用：每次成功访问都会把原始响应体覆盖写入 <code>snapshots/history_&lt;range&gt;.json</code>（响应不是带 <code>rates</code> 的合法 JSON 时不写），落盘失败只记日志、不影响本次响应。</p>
+      <p class="desc"><b>降级：上游不可用（连不上或返回非 200）时，改用该档位最近一次快照，以 <code>200</code> 返回。</b>降级响应与正常响应完全一致、不携带任何标识，<b>因此本接口不保证返回的是当前汇率</b> —— 上游长时间故障时会一直返回旧数据。无可用快照时退回原行为。</p>
+      <p class="desc">错误：<code>400</code> 缺少或无效 range · <code>502</code> 上游汇率服务不可用且无快照可兜（上游返回非 200 且无快照时，原样透传其状态码）</p>
+    </div>
+  </div>
+
+  <h2>系统</h2>
+
+  <div class="ep">
+    <div class="ep-head"><span class="method m-get">GET</span><span class="path">/v1/health</span><span class="auth">公开</span></div>
+    <div class="ep-body">
+      <p class="desc">健康检查（数据库 ping）。响应 <code>{"status":"ok"}</code></p>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>错误响应统一格式：</strong><code>{"error":"错误描述"}</code>，配合对应 HTTP 状态码（400/401/404/409/500）。
+  </div>
+</div>
+</body>
+</html>

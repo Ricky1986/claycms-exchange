@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>标签样式演示 · Buy/Sell Tabs</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#12161f; --panel2:#171c27;
+    --border:#232a38; --border-soft:#2a3140;
+    --text:#e6e9ef; --muted:#8b93a5; --muted2:#6b7485;
+    --green:#16c784; --red:#ea3943;
+    --green-soft:rgba(22,199,132,.14); --red-soft:rgba(234,57,67,.14);
+    --bn:#F0B90B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:1080px;margin:0 auto;padding:48px 24px 90px;}
+  header{margin-bottom:36px;}
+  header h1{font-size:26px;margin:0 0 8px;letter-spacing:-.02em;}
+  header h1 .grad{background:linear-gradient(90deg,var(--green),#4d7cfe);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  header p{margin:0;color:var(--muted);}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px;font-size:13px;color:var(--muted);}
+  .legend .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
+  .legend .buy .dot{background:var(--green)} .legend .sell .dot{background:var(--red)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;}
+  .stage{padding:26px 26px 20px;background:linear-gradient(180deg,var(--panel2),var(--panel));border-bottom:1px solid var(--border-soft);display:flex;align-items:center;min-height:120px;}
+  .stage > div{width:100%;}
+  .meta{padding:16px 22px 20px;}
+  .meta h3{margin:0 0 4px;font-size:15px;}
+  .meta h3 .en{color:var(--muted2);font-weight:500;font-size:12.5px;margin-left:6px;}
+  .meta p{margin:0;color:var(--muted);font-size:13px;}
+
+  /* 通用按钮底色 */
+  .t{font-family:inherit;}
+
+  /* 1. 实心分段 */
+  .seg-solid{display:flex;gap:4px;padding:4px;background:#0d1117;border:1px solid var(--border);border-radius:12px;}
+  .seg-solid .t{flex:1;padding:10px 0;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:15px;font-weight:700;cursor:pointer;transition:background .18s,color .18s;}
+  .seg-solid .t.on.buy{background:var(--green);color:#04140d;}
+  .seg-solid .t.on.sell{background:var(--red);color:#fff;}
+
+  /* 2. 软底分段 */
+  .seg-soft{display:flex;gap:4px;padding:4px;background:#0d1117;border:1px solid var(--border);border-radius:12px;}
+  .seg-soft .t{flex:1;padding:10px 0;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:15px;font-weight:700;cursor:pointer;transition:background .18s,color .18s;}
+  .seg-soft .t.on.buy{background:var(--green-soft);color:var(--green);}
+  .seg-soft .t.on.sell{background:var(--red-soft);color:var(--red);}
+
+  /* 3. 下划线指示 */
+  .tabs-underline{display:flex;gap:2px;border-bottom:1px solid var(--border);}
+  .tabs-underline .t{position:relative;flex:1;padding:10px 0;background:none;border:0;color:var(--muted);font-size:15px;font-weight:600;cursor:pointer;}
+  .tabs-underline .t::after{content:"";position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);width:0;height:3px;border-radius:3px;transition:width .22s ease;}
+  .tabs-underline .t.on{color:var(--text);font-weight:700;}
+  .tabs-underline .t.on.buy::after{width:100%;background:var(--green);}
+  .tabs-underline .t.on.sell::after{width:100%;background:var(--red);}
+
+  /* 4. 极简文字 */
+  .tabs-minimal{display:flex;gap:24px;}
+  .tabs-minimal .t{flex:1;padding:10px 0;background:none;border:0;color:var(--muted2);font-size:15px;font-weight:500;cursor:pointer;transition:color .18s;}
+  .tabs-minimal .t.on.buy{color:var(--green);font-weight:700;}
+  .tabs-minimal .t.on.sell{color:var(--red);font-weight:700;}
+
+  /* 5. 滑动胶囊滑块 */
+  .tabs-slide{display:flex;position:relative;background:#0d1117;border:1px solid var(--border);border-radius:999px;overflow:hidden;}
+  .tabs-slide .thumb{position:absolute;top:0;bottom:0;left:0;width:50%;background:var(--green);transition:transform .22s ease,background .22s ease;}
+  .tabs-slide.sell .thumb{transform:translateX(100%);background:var(--red);}
+  .tabs-slide .t{position:relative;z-index:1;flex:1;padding:11px 0;background:none;border:0;color:var(--muted);font-size:15px;font-weight:700;cursor:pointer;}
+  .tabs-slide .t.on{color:#04140d;}
+  .tabs-slide.sell .t.on{color:#fff;}
+
+  /* 6. 独立按钮 */
+  .tabs-boxed{display:flex;gap:10px;}
+  .tabs-boxed .t{flex:1;padding:10px 0;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--muted);font-size:15px;font-weight:700;cursor:pointer;transition:all .18s;}
+  .tabs-boxed .t.on.buy{background:var(--green);border-color:var(--green);color:#04140d;}
+  .tabs-boxed .t.on.sell{background:var(--red);border-color:var(--red);color:#fff;}
+
+  /* 7. 描边胶囊 Chip */
+  .tabs-chip{display:flex;gap:10px;}
+  .tabs-chip .t{flex:1;padding:9px 0;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:14.5px;font-weight:600;cursor:pointer;transition:all .18s;}
+  .tabs-chip .t.on.buy{color:var(--green);border-color:rgba(22,199,132,.5);background:var(--green-soft);}
+  .tabs-chip .t.on.sell{color:var(--red);border-color:rgba(234,57,67,.5);background:var(--red-soft);}
+
+  /* 8. 币安风格 */
+  .tabs-binance{display:flex;align-items:center;gap:44px;padding:4px 16px;}
+  .tabs-binance .t{position:relative;padding:10px 0;background:none;border:0;color:var(--muted);font-size:16px;font-weight:500;cursor:pointer;transition:color .18s;}
+  .tabs-binance .t::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:0;height:2px;border-radius:2px;background:var(--bn);transition:width .22s ease;}
+  .tabs-binance .t:hover{color:var(--text);}
+  .tabs-binance .t.on{color:var(--bn);font-weight:700;}
+  .tabs-binance .t.on::after{width:100%;}
+
+  /* 9. 斜切边 Tab（tab-new 同款） */
+  .tabs-slant{display:flex;width:100%;height:56px;overflow:hidden;background:#15181e;border:1px solid #303640;border-radius:18px 18px 0 0;}
+  .tabs-slant .t{position:relative;flex:1;border:0;padding:0;background:transparent;color:#68717f;font-size:18px;font-weight:600;cursor:pointer;transition:color .15s;}
+  .tabs-slant .t.on{background:#3a4351;color:#fff;}
+  .tabs-slant .t.buy.on{clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 100%, 0 100%);}
+  .tabs-slant .t.sell.on{clip-path:polygon(16px 0, 100% 0, 100% 100%, 0 100%);}
+  .tabs-slant .t:active{opacity:.9;}
+
+  .hint{margin-top:40px;color:var(--muted2);font-size:13px;text-align:center;}
+  .hint code{color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="grad">标签样式</span> · Buy/Sell Tabs</h1>
+    <p>通行于世的「买入 / 卖出」切换样式一览，点击即可切换状态查看效果。</p>
+    <div class="legend">
+      <span class="buy"><span class="dot"></span>买入（绿）</span>
+      <span class="sell"><span class="dot"></span>卖出（红）</span>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="stage">
+        <div class="seg-solid" data-group-wrap="g1">
+          <button class="t buy on" data-group="g1" data-side="buy">买入</button>
+          <button class="t sell" data-group="g1" data-side="sell">卖出</button>
+        </div>
+      </div>
+      <div class="meta">
+        <h3>实心分段<span class="en">Solid segmented</span></h3>
+        <p>币安 / OKX 同款。选中项实心填色（买=绿、卖=红），辨识度最高。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stage">
+        <div class="seg-soft" data-group-wrap="g2">
+          <button class="t buy" data-group="g2" data-side="buy">买入</button>
+          <button class="t sell on" data-group="g2" data-side="sell">卖出</button>
+        </div>
+      </div>
+      <div class="meta">
+        <h3>软底分段<span class="en">Soft segmented</span></h3>
+        <p>选中项淡色半透明底 + 同色文字，比实心更柔和、不刺眼。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stage">
+        <div class="tabs-underline" data-group-wrap="g3">
+          <button class="t buy on" data-group="g3" data-side="buy">买入</button>
+          <button class="t sell" data-group="g3" data-side="sell">卖出</button>
+        </div>
+      </div>
+      <div class="meta">
+        <h3>下划线指示<span class="en">Underline tabs</span></h3>
+        <p>Material / 股票 App 风格。底部短横线随切换滑动，视觉最轻。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stage">
+        <div class="tabs-minimal" data-group-wrap="g4">
+          <button class="t buy" data-group="g4" data-side="buy">买入</button>
+          <button class="t sell on" data-group="g4" data-side="sell">卖出</button>
+        </div>
+      </div>
+      <div class="meta">
+        <h3>极简文字<span class="en">Minimal text</span></h3>
+        <p>无边框无背景，仅用颜色 + 字重区分。现代 DEX 常见。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stage">
+        <div class="tabs-slide" data-group-wrap="g5">
+          <div class="thumb"></div>
+          <button class="t buy on" data-group="g5" data-side="buy">买入</button>
+          <button class="t sell" data-group="g5" data-side="sell">卖出</button>
+        </div>
+      </div>
+      <div class="meta">
+        <h3>滑动胶囊滑块<span class="en">Sliding thumb</span></h3>
+        <p>一个胶囊滑块在「买入 / 卖出」之间滑动，iOS 开关的二元版。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stage">
+        <div class="tabs-boxed" data-group-wrap="g6">
+          <button class="t buy" data-group="g6" data-side="buy">买入</button>
+          <button class="t sell on" data-group="g6" data-side="sell">卖出</button>
+        </div>
+      </div>
+      <div class="meta">
+        <h3>独立按钮<span class="en">Boxed buttons</span></h3>
+        <p>两个独立圆角按钮，选中项整块填色，间距清晰。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stage">
+        <div class="tabs-chip" data-group-wrap="g7">
+          <button class="t buy on" data-group="g7" data-side="buy">买入</button>
+          <button class="t sell" data-group="g7" data-side="sell">卖出</button>
+        </div>
+      </div>
+      <div class="meta">
+        <h3>描边胶囊<span class="en">Outlined chip</span></h3>
+        <p>胶囊形 + 描边，选中项描边高亮 + 淡色底。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stage">
+        <div class="tabs-binance" data-group-wrap="g8">
+          <button class="t buy on" data-group="g8" data-side="buy">买入</button>
+          <button class="t sell" data-group="g8" data-side="sell">卖出</button>
+        </div>
+      </div>
+      <div class="meta">
+        <h3>币安风格<span class="en">Binance</span></h3>
+        <p>币安「买入加密货币」同款：文字 tab + 品牌黄 #F0B90B 下划线，买/卖共用黄色激活态（不区分红绿）。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stage">
+        <div class="tabs-slant" data-group-wrap="g9">
+          <button class="t buy" data-group="g9" data-side="buy">买入</button>
+          <button class="t sell on" data-group="g9" data-side="sell">卖出</button>
+        </div>
+      </div>
+      <div class="meta">
+        <h3>斜切边 Tab<span class="en">Beveled tabs</span></h3>
+        <p>tab-new 同款：顶圆角 + 底直角，激活项带斜切边（左激活右斜、右激活左斜），中性灰底白字。</p>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="hint">绿色 = 买入 · 红色 = 卖出 · 点击任意标签切换状态 · <code>tab-styles-demo.html</code></p>
+</div>
+
+<script>
+  document.querySelectorAll('.t[data-group]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var g = btn.dataset.group;
+      document.querySelectorAll('.t[data-group="' + g + '"]').forEach(function (b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      var wrap = btn.closest('[data-group-wrap="' + g + '"]');
+      if (wrap) wrap.classList.toggle('sell', btn.dataset.side === 'sell');
+    });
+  });
+</script>
+</body>
+</html>

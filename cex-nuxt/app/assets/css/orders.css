@@ -1,0 +1,372 @@
+/* ============================================================
+   订单详情 / 付款页（/order/:orderNo）+ 订单列表页（/orders）
+   单列窄卡片，与买币页同一套面板配色。
+   必须在 buy-layout.css 之后引入：.orders-card 与 .order-card 的同特异性覆盖靠顺序取胜。
+   ============================================================ */
+.order-page { max-width: 640px; margin: 0 auto; padding: 40px 0 64px; }
+
+.order-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+/* 状态标题 + 订单号竖向排（列表页只有一行标题，也走这层，图个下边距一致）。 */
+.order-head-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.order-head h1 { font-size: 24px; font-weight: 800; }
+/* 订单号与明细行里那处同款：等宽字体 + 次要色，长号码允许断行（窄屏不撑破） */
+.order-no { font-family: var(--mono); font-size: 12px; color: var(--muted-2); overflow-wrap: anywhere; }
+
+.order-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; }
+
+/* 空态 / 加载 / 报错共用的居中版式 */
+.order-center { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 48px 28px; text-align: center; }
+.order-center .oc-title { font-size: 18px; font-weight: 800; }
+.order-center .oc-sub { font-size: 13px; color: var(--muted); line-height: 1.7; }
+.order-center .oc-actions { display: flex; gap: 12px; margin-top: 6px; }
+.order-spin {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 3px solid rgba(255,255,255,0.14); border-top-color: var(--accent-2);
+  animation: orderSpin .8s linear infinite;
+}
+@keyframes orderSpin { to { transform: rotate(360deg); } }
+
+/* 订单列表卡顶部的「币种 + 状态」条（详情页原来那块「金额 + 徽标」已按需求去掉，
+   .oc-amt* 随之删掉；列表页仍在用 .oc-top，这里的定位/分隔线是给它留的） */
+.order-card .oc-top {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  padding-bottom: 20px; border-bottom: 1px solid var(--border-soft);
+}
+
+/* 详情卡片的首行：详情页去掉 .oc-top 后，第一个子元素可能是倒计时 / 步骤 / 明细标题，
+   它们各自带着「上面还有内容」的上边距，当首行时压掉，免得卡片顶部多出一截空白 */
+.order-card > .oc-timer:first-child,
+.order-card > .oc-steps:first-child,
+.order-card > .oc-rows-head:first-child { margin-top: 0; }
+
+/* 付款倒计时条 */
+.order-card .oc-timer {
+  display: flex; align-items: baseline; gap: 8px; margin: 20px 0 0;
+  padding: 14px 16px; border-radius: var(--radius);
+  background: rgba(240,185,11,0.08); border: 1px solid rgba(240,185,11,0.22);
+}
+.order-card .oc-timer-label { font-size: 13px; color: var(--muted); }
+.order-card .oc-timer-value { font-size: 22px; font-weight: 800; color: var(--warn); font-variant-numeric: tabular-nums; }
+.order-card .oc-timer.over { background: rgba(234,57,67,0.08); border-color: rgba(234,57,67,0.22); }
+.order-card .oc-timer.over .oc-timer-value { color: var(--down); font-size: 18px; }
+
+/* 进行中订单的两步流程：竖向进度线 + 挂在线上编号圆点 */
+.order-card .oc-steps { display: flex; flex-direction: column; margin-top: 20px; list-style: none; }
+.order-card .oc-step { position: relative; display: flex; gap: 14px; padding-bottom: 22px; }
+.order-card .oc-step:last-child { padding-bottom: 0; }
+/* 连接线：画在圆点正下方（圆点 28px 宽，圆心 14px；线宽 2px 故 left 取 13px），
+   只连到下一个圆点，所以绑在「非末步」上 */
+.order-card .oc-step:not(:last-child)::before {
+  content: ''; position: absolute; left: 13px; top: 32px; bottom: 0;
+  width: 2px; background: var(--border);
+}
+.order-card .oc-step-dot {
+  position: relative; z-index: 1; flex-shrink: 0;
+  display: grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--panel-2); border: 1px solid var(--border);
+  color: var(--muted); font-size: 13px; font-weight: 700;
+}
+/* 当前步用实心高亮圆点，与下一步的灰底拉开层次 */
+.order-card .oc-step.on .oc-step-dot {
+  background: var(--accent-2); border-color: var(--accent-2); color: #04141a;
+  box-shadow: 0 0 0 4px rgba(34,211,238,0.12);
+}
+/* flex: 1 是必须的——.oc-step-body 是横向 flex 的子项，flex-grow 默认 0，
+   不撑开的话宽度只等于内容宽度，里面的收款信息块（align-items: stretch）
+   也跟着只有那么窄。撑满后收款信息块与下方 .oc-rows 的左右边线对齐。 */
+.order-card .oc-step-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-top: 3px; flex: 1; }
+/* 第 1 步的收款信息块：复用 .oc-row 的左右布局，加一层浅底，字号比普通明细行大一档
+   （付款前要照着这几行去转账，金额/账号要看得清） */
+.order-card .oc-step-info {
+  display: flex; flex-direction: column; gap: 8px;
+  margin: 2px 0; padding: 12px 14px;
+  background: rgba(255,255,255,0.025); border: 1px solid var(--border-soft); border-radius: 10px;
+}
+.order-card .oc-step-info .oc-row { font-size: 15px; }
+.order-card .oc-step-title { font-size: 14px; font-weight: 700; color: var(--muted); }
+.order-card .oc-step.on .oc-step-title { color: var(--text); }
+.order-card .oc-step-desc { font-size: 13px; color: var(--muted); line-height: 1.7; overflow-wrap: anywhere; }
+/* 第 2 步的两个按钮并排：主操作在左，取消在右 */
+.order-card .oc-step-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
+/* 主操作吃掉按钮行剩下的宽度，取消订单保持内容宽度。
+   上面 .oc-step-body 撑满后这一行很宽，两个 btn-sm 挤在左边会显得空。 */
+.order-card .oc-step-actions .btn-primary { flex: 1; }
+
+/* 明细区的小标题（详情页才有，列表页的卡片不加）。整个「订单详情 ▾」是一个按钮 */
+.order-card .oc-rows-head { margin-top: 22px; }
+.order-card .oc-rows-toggle {
+  display: inline-flex; align-items: center; gap: 5px;
+  /* 负外边距抵消左内边距：留了内边距 hover 底色才完整，又不能把标题推离卡片左边线 */
+  margin-left: -10px; padding: 3px 10px;
+  background: transparent; border: none; border-radius: 8px; cursor: pointer;
+  transition: background .15s;
+}
+.order-card .oc-rows-toggle:hover { background: rgba(255,255,255,0.05); }
+.order-card .oc-rows-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.order-card .oc-rows-toggle .chev { font-size: 15px; line-height: 1; color: var(--muted); transition: transform .18s ease, color .15s; }
+.order-card .oc-rows-toggle:hover .chev { color: var(--text); }
+/* 展开时箭头朝上（点了会收起），收起时朝下。与买币页下拉的 chev 同一套做法 */
+.order-card .oc-rows-toggle.open .chev { transform: rotate(180deg); }
+
+/* 明细行 */
+.order-card .oc-rows { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+/* 标题底下紧跟明细行时，行块自己那 20px 上边距太大，压回 12px */
+.order-card .oc-rows-head + .oc-rows { margin-top: 12px; }
+.order-card .oc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+.order-card .oc-row .k { color: var(--muted); }
+.order-card .oc-row .v { color: var(--text); font-weight: 600; text-align: right; }
+.order-card .oc-row .v.mono { font-family: var(--mono); }
+
+.order-note { margin-top: 16px; font-size: 12px; color: var(--muted-2); line-height: 1.7; }
+
+/* 演示弹窗的卡片外观。遮罩/卡片定位/关闭按钮/过渡都用 main.css 里那套全局的，
+   这里只补卡片底色，参数与 .auth-card 对齐（标题 --text、正文 --muted，与登录弹窗一致）。
+   选择器不能挂在 .order-page 下面——弹窗是 Teleport 到 body 的，不在那个祖先里。 */
+.demo-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px; }
+/* 标题占住首行，正好让开右上角的关闭按钮（X 底边 48px，标题行 32~64px；
+   正文从 74px 起排，已经在 X 下面了，所以正文不用再留右边距） */
+.demo-title { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
+.demo-text { font-size: 14px; color: var(--muted); line-height: 1.75; margin: 0 0 24px; }
+/* 按钮排：纯提示时只有「确定」，二次确认时左边多一个返回按钮 */
+.demo-actions { display: flex; gap: 10px; }
+/* 撤销订单这种不可逆操作，用与「卖出」同一档红色，跟普通确认拉开区别 */
+.btn-danger { background: linear-gradient(120deg, #ea3943 0%, #f04a54 100%); color: #1a0507; }
+.btn-danger:hover { filter: brightness(1.06); }
+
+@media (max-width: 640px) {
+  .order-page { padding: 24px 0 48px; }
+  .order-card { padding: 20px; }
+}
+
+/* ============================================================
+   订单列表页（/orders）
+   ============================================================ */
+
+/* 一级 / 二级标签：自包含分段控件。
+   不复用 .chip——那是给 <span> 用的装饰性筛选，没有 font-family: inherit，
+   换成 <button> 会用回 UA 默认字体。 */
+.otabs {
+  display: flex; gap: 4px; width: fit-content; margin-bottom: 18px;
+  padding: 4px; border-radius: 10px; background: rgba(255,255,255,0.03);
+}
+.otabs button {
+  padding: 8px 18px; border: 0; border-radius: 7px; cursor: pointer;
+  background: transparent; color: var(--muted);
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  transition: color .15s, background .15s;
+}
+.otabs button:hover { color: var(--text); }
+/* 激活态用 --text + 浅底：--accent 太暗，叠在深色底上基本看不见 */
+.otabs button.on { background: rgba(255,255,255,0.08); color: var(--text); }
+/* 二级标签（当前委托 / 历史委托）小一档 */
+.otabs.sub { margin: -8px 0 18px; padding: 3px; }
+.otabs.sub button { padding: 6px 14px; font-size: 13px; }
+
+.orders-list { display: flex; flex-direction: column; gap: 12px; }
+
+/* 列表卡复用 .order-card 的 .oc-* 套件，这里只覆盖卡片外壳和几处尺寸 */
+.orders-card { display: block; padding: 18px 20px; border-radius: var(--radius); transition: border-color .15s, transform .15s; }
+a.orders-card:hover { border-color: rgba(34,211,238,0.28); transform: translateY(-2px); }
+
+/* 首行左右各一行内容，两侧都按中线对齐 */
+.orders-card .oc-top { padding-bottom: 14px; align-items: center; }
+/* 右侧：倒计时 + 状态徽标同一行，倒计时在徽标左边 */
+.orders-card .oc-side { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.orders-card .oc-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+/* 名称后跟支付方式：baseline 让 12px 的副文本与 15px 的名称坐同一条基线上，
+   实在放不下时整体换行，不把「微信C2C」压成竖排 */
+.orders-card .oc-name {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px;
+  font-size: 15px; font-weight: 700; color: var(--text);
+}
+.orders-card .oc-sub { font-size: 12px; color: var(--muted); }
+/* C2C 卡里的「微信C2C」比一般副文本再深一档（--muted → --muted-2）。
+   只作用于名称行内的这一处，现货卡的「市价 · 时间」不受影响。 */
+.orders-card .oc-name .oc-sub { color: var(--muted-2); }
+.orders-card .oc-rows { margin-top: 14px; gap: 8px; }
+
+/* C2C 卡：数量 / 金额 / 单价 并排一行。三列等宽，左中右对齐，
+   标签在上数值在下——横排后单个数值变窄，所以数值这一档字号保持 14px。
+   这一行是卡片里唯一的明细行，不再套 .oc-rows，上边距得自己带。 */
+.orders-card .oc-row3 { align-items: flex-start; gap: 10px; margin-top: 14px; }
+.orders-card .oc-row3 .cell {
+  display: flex; flex-direction: column; gap: 5px;
+  flex: 1 1 0; min-width: 0;                       /* 等宽三列，长单价不撑破卡片 */
+}
+.orders-card .oc-row3 .cell:nth-child(2) { align-items: center; text-align: center; }
+.orders-card .oc-row3 .cell:nth-child(3) { align-items: flex-end; text-align: right; }
+.orders-card .oc-row3 .k { font-size: 12px; }
+/* 覆盖 .order-card .oc-row .v 的右对齐：对齐方式改为跟着各自的 cell 走 */
+.orders-card .oc-row3 .v { text-align: inherit; overflow-wrap: anywhere; }
+
+.oc-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-soft);
+}
+.oc-foot .oc-no { font-size: 12px; color: var(--muted-2); overflow-wrap: anywhere; }
+/* 下单时间靠右：不收缩，让可折行的订单号去让位，时间不会被挤断 */
+.oc-foot .oc-time { font-size: 12px; color: var(--muted-2); white-space: nowrap; flex-shrink: 0; }
+/* 倒计时跟在状态徽标下方，右对齐；tabular-nums 让秒数跳动时宽度不变、不带动徽标抖动 */
+.orders-card .oc-remain { font-size: 12px; font-weight: 700; color: var(--warn); font-variant-numeric: tabular-nums; }
+
+.orders-empty-ic { font-size: 40px; line-height: 1; color: var(--muted-2); opacity: .5; }
+
+/* ============================================================
+   订单详情页的右侧聊天窗（/order/:orderNo）
+   形态参考 C2C 订单页常见的聊天区（气泡 + 头像 + 输入条），
+   配色沿用本站面板色，不照搬参考页的色板。
+   只有订单加载出来才加 .has-chat，所以未登录/加载/报错时版面仍是原来的 640 窄栏。
+   ============================================================ */
+.order-page.has-chat { max-width: 1000px; }
+
+.order-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;   /* minmax(0,..) 防止长订单号把列撑破 */
+  gap: 20px;
+  align-items: start;
+}
+
+.chat-panel {
+  /* 气泡色单独定一个不透明值：比 --panel 亮一档才看得清，
+     且必须是实色——尖角那个旋转方块要和气泡同色，半透明会露出接缝。 */
+  --chat-bubble: #1b1b1b;
+  --chat-bubble-mine: #10262b;
+  display: flex; flex-direction: column; overflow: hidden;
+  /* 高度区间：低于 min-height 时消息区会被压没，max-height 是这栏自己滚动的上限
+     （再高就整页跟着往下拖，聊天窗的输入条会掉出视口）。左右两条都按需求上调过一档。
+     注意 .order-layout 是 align-items: start，这一栏不会跟着左侧订单卡一起拉伸，
+     高度只由这里决定。 */
+  min-height: 535px; max-height: 700px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-lg);
+}
+
+.chat-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border-soft); }
+.chat-av {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 34px; height: 34px; border-radius: 8px;
+  background: var(--panel-2); border: 1px solid var(--border);
+  color: var(--muted); font-size: 13px; font-weight: 700;
+}
+.chat-av.sm { width: 28px; height: 28px; border-radius: 7px; font-size: 12px; }
+.chat-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.chat-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.chat-status { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+.chat-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--up); }
+
+.chat-body { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 16px; overflow-y: auto; }
+
+/* 系统提示：居中窄条，区别于对话气泡 */
+.chat-sys {
+  align-self: center; max-width: 92%; text-align: center;
+  padding: 4px 10px; border-radius: 6px;
+  background: rgba(255,255,255,0.04); color: var(--muted-2);
+  font-size: 11px; line-height: 1.6;
+}
+
+.chat-row { display: flex; align-items: flex-start; gap: 8px; }
+.chat-bubble {
+  position: relative; min-width: 0;
+  padding: 9px 12px; border-radius: 10px;
+  background: var(--chat-bubble); border: 1px solid var(--border);
+  color: var(--text); font-size: 13px; line-height: 1.65; overflow-wrap: anywhere;
+}
+/* 气泡尖角：旋转 45° 的小方块，用 left/bottom 两条边接上气泡的描边 */
+.chat-bubble::before {
+  content: ''; position: absolute; top: 11px; left: -4px;
+  width: 8px; height: 8px; background: var(--chat-bubble);
+  border-left: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+
+.chat-input { padding: 12px 16px; border-top: 1px solid var(--border-soft); }
+/* 输入框只在「待付款」时可用（可输入性由模板上的 :disabled 决定），所以两种状态要分开写：
+   可输入时用正文色 + 正常光标，聚焦时描边亮起来；禁用时才退回次要色 + not-allowed 光标。
+   光标这条不能少 —— 一直写着 not-allowed 的话，待付款时明明能打字却显示「禁止」手势。 */
+.chat-input input {
+  width: 100%; padding: 9px 12px; border-radius: 8px;
+  background: var(--panel-2); border: 1px solid var(--border);
+  color: var(--text); font-family: inherit; font-size: 13px;
+  outline: none; transition: border-color .15s;
+}
+.chat-input input:focus { border-color: rgba(34,211,238,0.45); }
+.chat-input input:disabled { color: var(--muted); cursor: not-allowed; }
+
+/* ---------- 聊天：真实消息（左右气泡 / 图片 / 已读 / 快捷语） ---------- */
+.chat-dot.off { background: var(--muted-2); box-shadow: none; }
+
+/* 自己发的靠右、对方靠左；气泡最大宽度留出对方头像的位置 */
+.chat-row.mine { justify-content: flex-end; }
+.chat-stack { display: flex; flex-direction: column; gap: 4px; min-width: 0; max-width: 84%; }
+.chat-row.mine .chat-stack { align-items: flex-end; }
+
+/* 自己的气泡换实色（尖角要和气泡同色，半透明会露接缝），描边用强调色 */
+.chat-row.mine .chat-bubble {
+  background: var(--chat-bubble-mine);
+  border-color: rgba(34,211,238,0.38);
+}
+.chat-row.mine .chat-bubble::before {
+  left: auto; right: -4px;
+  border-left: none; border-bottom: none;
+  border-right: 1px solid rgba(34,211,238,0.38);
+  border-top: 1px solid rgba(34,211,238,0.38);
+  background: var(--chat-bubble-mine);
+}
+
+.chat-bubble-image { padding: 4px; overflow: hidden; }
+.chat-bubble-image img { display: block; max-width: 220px; max-height: 240px; border-radius: 7px; }
+
+.chat-meta {
+  display: flex; align-items: center; gap: 8px; padding: 0 4px;
+  font-size: 10px; color: var(--muted-2);
+}
+.chat-read { color: var(--accent-2); }
+
+.chat-typing { align-self: flex-start; padding: 2px 4px; font-size: 11px; color: var(--muted-2); }
+
+/* 快捷语：一排小胶囊，点了直接发 */
+.chat-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.chat-quick button {
+  padding: 4px 9px; border-radius: 999px; cursor: pointer;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  color: var(--muted); font-size: 11px; font-family: inherit;
+}
+.chat-quick button:hover:not(:disabled) { color: var(--text); border-color: rgba(34,211,238,0.35); }
+.chat-quick button:disabled { opacity: .4; cursor: not-allowed; }
+
+.chat-compose { display: flex; align-items: center; gap: 8px; }
+/* 覆盖上面那条 width:100%：放进 flex 后要能收缩，否则会把发送按钮挤出去 */
+.chat-compose input[type="text"] { flex: 1; width: auto; min-width: 0; }
+
+.chat-upload, .chat-send {
+  flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+  height: 34px; padding: 0 10px; border-radius: 8px; cursor: pointer;
+  background: var(--panel-2); border: 1px solid var(--border);
+  color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap;
+  transition: color .15s, border-color .15s, opacity .15s;
+}
+.chat-upload:hover, .chat-send:hover:not(:disabled) {
+  color: var(--text); border-color: rgba(34,211,238,0.45);
+}
+.chat-upload.disabled { opacity: .45; cursor: not-allowed; }
+.chat-send { background: var(--accent-2); border-color: var(--accent-2); color: #00252b; }
+.chat-send:disabled { opacity: .4; cursor: not-allowed; }
+
+.chat-err { margin-top: 8px; font-size: 11px; color: var(--down); }
+.chat-hint { margin-top: 8px; font-size: 11px; color: var(--muted-2); }
+
+/* 订单列表卡片上的未读数 */
+.oc-unread {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: var(--accent-2); color: #00252b;
+  font-size: 11px; font-weight: 800; line-height: 1;
+}
+
+@media (max-width: 900px) {
+  /* 窄屏改为上下堆叠：聊天窗放到订单卡下面 */
+  .order-layout { grid-template-columns: minmax(0, 1fr); }
+  /* 这里只压 max-height，min-height 仍是上面那个 520；两者一旦写反（max < min），
+     浏览器会忽略 max、按 min 取高，这一行就等于没写。所以下限必须放在 520 以上。 */
+  .chat-panel { max-height: 560px; }
+}

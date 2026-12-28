@@ -1,0 +1,7 @@
+{
+  "name": "fund-layer",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "ClayCMS 买币模块（购买卡 + 行情轮询 + C2C 下单）的 Nuxt layer"
+}

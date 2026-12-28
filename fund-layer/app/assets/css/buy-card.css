@@ -1,0 +1,277 @@
+/* ============================================================
+   购买卡片（fund-layer 自带样式）
+   作用域：全部挂在 .buy-wrap 下，避免 .field 等通用类泄漏到终端页。
+   .buy-wrap 由宿主页面提供，卡片本身不负责外层布局；
+   双栏布局 / 走势图卡片样式留在宿主（buy-layout.css）。
+   ============================================================ */
+
+/* 书写方向由宿主挂在外层 .buy-wrap 上（乌尔都语 = rtl）；卡片不自己设 dir */
+.buy-wrap[dir="rtl"] {
+  font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Noto Nastaliq Urdu", sans-serif;
+}
+
+.buy-wrap .buy-card {
+  width: 100%; max-width: 460px;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 34px 32px;
+  box-shadow: 0 24px 80px -40px rgba(0,0,0,0.7);
+}
+.buy-wrap .bc-top { display: flex; align-items: center; justify-content: space-between; margin: -34px -32px 20px; }
+/* OKX 同款浅色 tab：skew 斜缝 + 渐变底 + 激活白 / 未激活灰（对齐 333.html） */
+.buy-wrap .side-tabs {
+  --gap: 48px; --radius: 16px; --side: 1;
+  width: 100%; display: flex; height: 70px; overflow: hidden;
+  align-items: stretch; justify-content: flex-start;
+  background: linear-gradient(180deg, #3a4351 50%, #0a0a0a 0);
+  border-top-left-radius: 19px; border-top-right-radius: 19px;
+}
+.buy-wrap .side-tab {
+  position: relative; flex: 1 1; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: #3a4351; border: 0; cursor: pointer;
+  color: #929292; font-size: 24px; font-weight: 700; line-height: 136%;
+}
+.buy-wrap .side-tabs > .side-tab:first-child { border-top-left-radius: 19px; }
+.buy-wrap .side-tabs > .side-tab:last-child { border-top-right-radius: 19px; }
+.buy-wrap .side-tabs > .side-tab + .side-tab { margin-inline-start: var(--gap); }
+.buy-wrap .side-tab.on { background: #0a0a0a; color: #fff; }
+/* --side：买入激活 +1、卖出激活 -1，两侧斜边同向 */
+.buy-wrap .side-tabs > .side-tab.on:first-child,
+.buy-wrap .side-tabs > .side-tab:nth-child(2) { --side: 1; }
+.buy-wrap .side-tabs > .side-tab.on:nth-child(2),
+.buy-wrap .side-tabs > .side-tab:first-child { --side: -1; }
+/* 斜缝：左侧 tab 向右伸、右侧 tab 向左伸，24px 各占一半 gap */
+.buy-wrap .side-tabs > .side-tab:first-child::after,
+.buy-wrap .side-tabs > .side-tab:nth-child(2)::before {
+  content: " "; position: absolute; top: 0; bottom: 0; width: 24px;
+  border-radius: var(--radius); background: #3a4351;
+}
+.buy-wrap .side-tabs > .side-tab.on:first-child::after,
+.buy-wrap .side-tabs > .side-tab.on:nth-child(2)::before { background: #0a0a0a; }
+.buy-wrap .side-tabs > .side-tab:first-child::after {
+  right: -24px; transform: skewX(calc(var(--side) * 15deg));
+}
+.buy-wrap .side-tabs > .side-tab:nth-child(2)::before {
+  left: -24px; transform: skewX(calc(var(--side) * 15deg));
+}
+/* 文字微调：补偿斜边占位 */
+.buy-wrap .side-tab .buy-text { margin-right: -24px; }
+.buy-wrap .side-tab .sell-text { margin-left: -24px; }
+
+/* RTL：第一个 tab 落在右侧，斜缝、圆角和文字补偿都要镜像 */
+.buy-wrap[dir="rtl"] .side-tabs > .side-tab:first-child {
+  border-top-left-radius: 0; border-top-right-radius: 19px;
+}
+.buy-wrap[dir="rtl"] .side-tabs > .side-tab:last-child {
+  border-top-right-radius: 0; border-top-left-radius: 19px;
+}
+.buy-wrap[dir="rtl"] .side-tabs > .side-tab:first-child::after {
+  right: auto; left: -24px; transform: skewX(calc(var(--side) * -15deg));
+}
+.buy-wrap[dir="rtl"] .side-tabs > .side-tab:nth-child(2)::before {
+  left: auto; right: -24px; transform: skewX(calc(var(--side) * -15deg));
+}
+.buy-wrap[dir="rtl"] .side-tab .buy-text { margin-right: 0; margin-left: -24px; }
+.buy-wrap[dir="rtl"] .side-tab .sell-text { margin-left: 0; margin-right: -24px; }
+.buy-wrap .buy-card h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+.buy-wrap .buy-card h1 .coin { font-family: var(--mono); }
+
+/* 标题行：左侧标题，右侧语言切换（买币页的多语言入口） */
+.buy-wrap .bc-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.buy-wrap .lang-switch {
+  display: inline-flex; flex-shrink: 0; gap: 2px; padding: 3px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 999px;
+}
+.buy-wrap .lang-btn {
+  border: 0; background: none; cursor: pointer; padding: 3px 8px;
+  border-radius: 999px; color: var(--muted); font-size: 12px; font-weight: 600;
+  line-height: 1.4; transition: background .18s, color .18s;
+}
+.buy-wrap .lang-btn:hover { color: var(--text); }
+.buy-wrap .lang-btn.on { background: rgba(255,255,255,0.12); color: #fff; }
+.buy-wrap .lang-btn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+.buy-wrap .buy-card .sub { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.buy-wrap .buy-card .sub.sub-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.buy-wrap .field { margin-top: 26px; }
+.buy-wrap .f-label { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 8px; }
+.buy-wrap .f-input {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+  border-radius: 12px; padding: 6px 16px; transition: border-color .2s;
+  position: relative;
+}
+.buy-wrap .f-input:focus-within { border-color: rgba(2,53,67,0.5); }
+.buy-wrap .f-input input {
+  flex: 1; background: none; border: none; outline: none;
+  color: var(--text); font-family: var(--mono);
+  font-size: 30px; font-weight: 700; letter-spacing: -0.01em;
+  padding: 10px 0; width: 100%; min-width: 0;
+}
+/* 数字输入框内部固定 LTR，避免 RTL 下光标/小数点跳位；文字仍靠行首（右侧） */
+.buy-wrap[dir="rtl"] .f-input input { text-align: right; }
+.buy-wrap .f-input input::placeholder { color: var(--muted-2); }
+
+.buy-wrap .f-unit { position: relative; flex-shrink: 0; border-inline-start: 1px solid var(--border); padding-inline-start: 12px; }
+
+.buy-wrap .dd-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: transparent; border: none; cursor: pointer; padding: 6px 4px;
+  color: var(--text); border-radius: 8px;
+}
+.buy-wrap .dd-btn:hover { background: rgba(255,255,255,0.05); }
+.buy-wrap .dd-btn .ic {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 11px; font-weight: 800; color: #06110c; flex-shrink: 0;
+}
+.buy-wrap .dd-btn .sym { font-family: var(--mono); font-weight: 700; font-size: 18px; line-height: 1; }
+.buy-wrap .dd-btn .chev { color: var(--muted-2); font-size: 11px; transition: transform .18s ease; }
+.buy-wrap .dd-btn.open .chev { transform: rotate(180deg); }
+
+.buy-wrap .dd-list {
+  position: absolute; top: calc(100% + 8px); inset-inline-end: 0; z-index: 30;
+  min-width: 310px; background: var(--panel-2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 6px; box-shadow: 0 20px 60px -20px rgba(0,0,0,0.8);
+  display: none; max-height: 320px; overflow: auto;
+}
+.buy-wrap .dd-list.open { display: block; }
+.buy-wrap .dd-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  background: transparent; border: none; border-radius: 8px; cursor: pointer;
+  padding: 9px 10px; color: var(--text); text-align: start;
+  transition: background .12s;
+}
+.buy-wrap .dd-item:hover { background: rgba(255,255,255,0.06); }
+.buy-wrap .dd-item .ic {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 10px; font-weight: 800; color: #06110c; flex-shrink: 0;
+}
+.buy-wrap .dd-item .s { font-family: var(--mono); font-weight: 700; font-size: 14px; min-width: 46px; }
+.buy-wrap .dd-item .rate { flex: 1; text-align: end; font-family: var(--mono); font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.buy-wrap .dd-item.on .rate { color: var(--accent); }
+.buy-wrap .dd-item.on { background: var(--accent-soft); }
+
+.buy-wrap .f-pay {
+  display: flex; align-items: baseline; gap: 6px;
+  /* 金额本身保持 LTR（¥ 6.68 CNY），RTL 页面里靠右对齐 */
+  direction: ltr; justify-content: flex-start;
+  background: var(--accent-soft); border: 1px solid rgba(2,53,67,0.22);
+  border-radius: 12px; padding: 14px 16px;
+}
+.buy-wrap[dir="rtl"] .f-pay { justify-content: flex-end; }
+.buy-wrap .f-pay .cur { font-size: 16px; font-weight: 700; color: var(--accent); }
+.buy-wrap .f-pay .amt {
+  font-family: var(--mono); font-size: 30px; font-weight: 800;
+  color: var(--text); letter-spacing: -0.01em; line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.buy-wrap .f-pay .cy { font-size: 14px; font-weight: 600; color: var(--muted); }
+
+.buy-wrap .f-status {
+  margin-top: 10px; font-size: 12px; color: var(--muted-2);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.buy-wrap .f-status .l { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.buy-wrap .f-status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); flex-shrink: 0; }
+.buy-wrap .f-status.live .dot { background: var(--up); box-shadow: 0 0 8px rgba(22,199,132,0.8); }
+.buy-wrap .f-status.live { color: var(--muted); }
+.buy-wrap .f-status .r { font-family: var(--mono); white-space: nowrap; color: var(--muted-2); font-size: 11.5px; }
+.buy-wrap .f-status.live .r { color: var(--muted); }
+
+/* 支付方式下拉 */
+.buy-wrap .pay-select { position: relative; }
+.buy-wrap .pay-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 16px; cursor: pointer;
+  color: var(--text); transition: border-color .2s;
+}
+.buy-wrap .pay-btn:hover { border-color: rgba(2,53,67,0.5); }
+.buy-wrap .pay-btn .pm-name { text-align: start; font-weight: 600; font-size: 15px; }
+.buy-wrap .pay-btn .chev { margin-inline-start: auto; color: var(--muted-2); font-size: 11px; transition: transform .18s ease; }
+.buy-wrap .pay-btn.open .chev { transform: rotate(180deg); }
+
+.buy-wrap .pay-list {
+  position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 30;
+  background: var(--panel-2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 6px; box-shadow: 0 20px 60px -20px rgba(0,0,0,0.8);
+  display: none;
+}
+.buy-wrap .pay-list.open { display: block; }
+.buy-wrap .pay-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  background: transparent; border: none; border-radius: 8px; cursor: pointer;
+  padding: 9px 10px; color: var(--text); text-align: start;
+  transition: background .12s;
+}
+.buy-wrap .pay-item:hover { background: rgba(255,255,255,0.06); }
+.buy-wrap .pay-item .pm-name { font-weight: 600; font-size: 14px; }
+.buy-wrap .pay-item.on { background: var(--accent-soft); }
+
+.buy-wrap .pm-ic {
+  width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center;
+  font-size: 12px; font-weight: 800; color: #fff; flex-shrink: 0;
+}
+.buy-wrap .pm-ic.alipay { background: #1677ff; }
+.buy-wrap .pm-ic.wechat { background: #07c160; }
+/* 一键买币渠道图标（颜色只作区分，文案在 adapter 里维护） */
+.buy-wrap .pm-ic.fiat { background: #0f766e; }
+.buy-wrap .pm-ic.card { background: #2563eb; }
+.buy-wrap .pm-ic.third { background: #7c3aed; }
+.buy-wrap .pm-ic.p2p { background: #b45309; }
+.buy-wrap .pm-ic.unknown { background: #475569; }
+
+/* 渠道列表：主标题 + 一行说明（费率、到账时间或禁用原因） */
+.buy-wrap .chan-item { align-items: flex-start; }
+.buy-wrap .chan-item .pm-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.buy-wrap .chan-item .pm-sub {
+  font-size: 11.5px; line-height: 1.45; color: var(--muted-2);
+  white-space: normal; text-align: start;
+}
+.buy-wrap .chan-item.off { opacity: 0.55; }
+.buy-wrap .chan-item.off:hover { opacity: 0.8; }
+.buy-wrap .chan-item .pm-tag { margin-inline-start: auto; align-self: center; }
+
+.buy-wrap .chan-meta,
+.buy-wrap .chan-warn {
+  margin-top: 8px; font-size: 12px; line-height: 1.5;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.buy-wrap .chan-meta { color: var(--muted-2); }
+.buy-wrap .chan-warn { color: var(--warn); }
+/* 禁用状态下按钮仍可见，但不再暗示可以点 */
+.buy-wrap .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.buy-wrap .pm-tag {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+  border-radius: 6px; padding: 1px 6px; flex-shrink: 0;
+}
+
+.buy-wrap .buy-card .btn-lg { padding: 14px; font-size: 15px; border-radius: 12px; margin-top: 28px; }
+.buy-wrap .note { margin-top: 16px; font-size: 11px; color: var(--muted-2); line-height: 1.6; text-align: center; }
+
+/* ============================================================
+   确认交易 modal（Teleport 到 body，全局类）
+   ============================================================ */
+.confirm-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; }
+.confirm-card .cf-title { font-size: 20px; font-weight: 800; margin-bottom: 18px; padding-inline-end: 40px; }
+.confirm-card .cf-rows { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+.confirm-card .cf-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+.confirm-card .cf-row .k { color: var(--muted); }
+.confirm-card .cf-row .v { color: var(--text); font-weight: 600; text-align: end; }
+.confirm-card .cf-row .v.mono { font-family: var(--mono); }
+.confirm-card .cf-error { color: var(--down); font-size: 13px; margin: 0 0 14px; }
+.confirm-card .cf-actions { display: flex; gap: 12px; }
+.confirm-card .cf-actions .btn { flex: 1; }
+
+/* 即时成交回执 */
+.success-card { text-align: center; }
+.success-card .cf-title { padding-inline-end: 0; margin-bottom: 16px; }
+.success-card .cf-rows { text-align: start; }
+.success-card .cf-success-ic {
+  width: 48px; height: 48px; margin: 2px auto 14px;
+  border-radius: 50%; display: grid; place-items: center;
+  background: rgba(22,199,132,0.14); border: 1px solid rgba(22,199,132,0.45);
+  color: var(--up); font-size: 24px; font-weight: 800;
+}
+.success-card .cf-success-note { color: var(--muted); font-size: 13px; margin: 0 0 18px; }

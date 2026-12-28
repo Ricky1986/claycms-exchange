@@ -1,0 +1,11 @@
+# 编译产物
+/cex-go.exe
+/cex-go
+/server.log
+*.log
+
+# 汇率快照（每次访问 /v1/fx/history 覆盖写入）
+/snapshots/
+
+# C2C 聊天图片上传目录
+/uploads/

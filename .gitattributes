@@ -1,0 +1,6 @@
+# 部署脚本要在 Linux / Git Bash 里直接执行，统一用 LF，
+# 避免 Windows 上 core.autocrlf 检出成 CRLF 后报 "bad interpreter"。
+*.sh  text eol=lf
+
+# Windows 批处理保持 CRLF。
+*.bat text eol=crlf

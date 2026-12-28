@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trade Tabs</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #0f1116;
+      font-family: Arial, sans-serif;
+    }
+
+    .tabs {
+      display: flex;
+      width: 100%;
+      height: 64px;
+      overflow: hidden;
+
+      background: #15181e;
+      border: 1px solid #303640;
+      border-radius: 22px 22px 0 0;
+    }
+
+    .tab {
+      position: relative;
+      flex: 1;
+      border: 0;
+      padding: 0;
+
+      background: transparent;
+      color: #68717f;
+
+      font-size: 18px;
+      font-weight: 600;
+
+      cursor: pointer;
+    }
+
+    /* 激活的 Tab */
+    .tab.active {
+      background: #3a4351;
+      color: #ffffff;
+    }
+
+    /*
+      左侧激活时，右边形成截图中的斜边
+    */
+    .tab.buy.active {
+      clip-path: polygon(
+        0 0,
+        calc(100% - 18px) 0,
+        100% 100%,
+        0 100%
+      );
+    }
+
+    /*
+      右侧激活时，左边形成斜边
+    */
+    .tab.sell.active {
+      clip-path: polygon(
+        18px 0,
+        100% 0,
+        100% 100%,
+        0 100%
+      );
+    }
+
+    .tab:not(.active) {
+      color: #68717f;
+    }
+
+    .tab:active {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="tabs">
+    <button class="tab buy" onclick="selectTab('buy')">
+      买入
+    </button>
+
+    <button class="tab sell active" onclick="selectTab('sell')">
+      卖出
+    </button>
+  </div>
+
+  <script>
+    function selectTab(type) {
+      document.querySelector('.buy').classList.toggle('active', type === 'buy');
+      document.querySelector('.sell').classList.toggle('active', type === 'sell');
+    }
+  </script>
+
+</body>
+</html>

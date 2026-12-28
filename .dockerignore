@@ -1,0 +1,41 @@
+# Docker 构建上下文过滤。
+#
+# 根上下文同时给后端和运行镜像用：
+#   后端只读 cex-go/，运行镜像只读 cex-go 编译产物和 cex-nuxt/.output/public。
+# 本机依赖、旧构建产物、运行数据都不需要进上下文。
+
+.git
+.gitignore
+.DS_Store
+Thumbs.db
+.claude
+DOCKER.md
+docker-push.sh
+docker-pull.sh
+
+# 前端本机文件与旧产物
+# 注意：cex-nuxt/.output/public 要进镜像（npm run generate 的产物），不要排除。
+cex-nuxt/node_modules
+cex-nuxt/.nuxt
+cex-nuxt/.cache
+cex-nuxt/.nitro
+cex-nuxt/dist
+cex-nuxt/.output/server
+cex-nuxt/.output/nitro.json
+cex-nuxt/logs
+cex-nuxt/.env
+cex-nuxt/.env.*
+
+# 后端运行数据与本地编译产物
+cex-go/uploads
+cex-go/snapshots
+cex-go/cex-go
+cex-go/cex-go.exe
+cex-go/*.log
+cex-go/.env
+
+# 仓库里与镜像无关的杂物
+*.bat
+*.css
+*.png
+*.html

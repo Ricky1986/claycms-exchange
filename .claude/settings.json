@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mv \"d:/_project/sites-202608/cex/cex-vue/src/views/TradeView.vue\" \"d:/_project/sites-202608/cex/cex-vue/src/views/CoinsView.vue\" && ls \"d:/_project/sites-202608/cex/cex-vue/src/views/\" | grep -i coins)",
+      "Bash(go build *)",
+      "Bash(CEX_PORT=8081 \"C:/Users/ricky/AppData/Local/Temp/cex-go-snap.exe\")"
+    ],
+    "additionalDirectories": [
+      "d:\\_project\\sites-202608\\cex\\cex-vue\\src\\views"
+    ]
+  }
+}
